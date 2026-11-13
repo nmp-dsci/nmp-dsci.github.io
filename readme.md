@@ -39,7 +39,7 @@ and served by GitHub Pages, showcasing shipped agent/RAG/eval systems as case st
   from inline `<figure class="evidence">` blocks in the body.
 - `scripts/lint_case_study.py` — the contract, executable. Run by
   `.github/workflows/lint.yml` on pull requests.
-- `.claude/skills/case-study/` — the `/case-study` skill that turns a sibling
+- `.agents/skills/case-study/` — the `/case-study` skill that turns a sibling
   repo into a case study through that contract.
 - `.lavish/` — design/planning write-ups kept with the repo for reference.
   Tracked in git but excluded from the Jekyll build via `_config.yml`.
@@ -64,7 +64,7 @@ uv run --with pyyaml --no-project python scripts/lint_case_study.py \
 Or let the skill do the survey: `/case-study ../<repo-dir>` reads the repo's
 README, workflows, IaC, evals and git log, fills the scaffold, scores the nine
 rows, draws the two diagrams and runs the lint. See
-`.claude/skills/case-study/SKILL.md`.
+`.agents/skills/case-study/SKILL.md`.
 
 **The spine.** Seven H2s, in order, none skipped: Purpose & benefit · Agent
 architecture · Agent loop & evaluation · Deployed architecture · Guardrails &

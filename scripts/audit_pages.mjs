@@ -3,7 +3,7 @@
  *
  * scripts/contrast_audit.py proves colour and scripts/lint_case_study.py proves
  * the case-study contract. Neither can see layout, so this covers the rest of
- * the M-checks in .claude/skills/design-audit/SKILL.md:
+ * the M-checks in .agents/skills/design-audit/SKILL.md:
  *
  *   M1  nothing renders under 12.8px (DESIGN.md rule 2)
  *   M2  no horizontal document overflow, at any width

@@ -105,7 +105,7 @@ Two real catches, quoted from the log:
 
 This site closes the loop.
 
-- **`/case-study`** (`.claude/skills/case-study/SKILL.md`) turns a repo into a case study by the same path — survey the repo, fill the front-matter contract, score the nine rubric dimensions, draw the two diagrams, lint, review.
+- **`/case-study`** (`.agents/skills/case-study/SKILL.md`) turns a repo into a case study by the same path — survey the repo, fill the front-matter contract, score the nine rubric dimensions, draw the two diagrams, lint, review.
 - **`scripts/lint_case_study.py`** is the gate at the end, deliberately unkind. It checks:
 - the seven H2s present, exactly titled and in order;
 - the scorecard section left empty for the layout to render;

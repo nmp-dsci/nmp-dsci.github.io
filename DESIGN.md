@@ -124,7 +124,7 @@ Committed as rules so they survive future sessions:
     Readers scan headline to headline and get through about a quarter of the
     words, so a heading called `Architecture` spends the one thing they read
     and returns nothing. A spine heading keeps its label, then carries the
-    claim after an em dash — see `CLAUDE.md`, "Presentation mode". The lint
+    claim after an em dash — see `AGENTS.md`, "Presentation mode". The lint
     fails the build on a heading with no claim, and on a claim over ten words.
 14. **No published page with nothing drawn.** A page that asserts every number
     in prose is a page a scanner cannot check. At least one author-placed

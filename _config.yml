@@ -57,6 +57,7 @@ exclude:
   # that plugin set, so only the Pages build sees it; scripts/lint_case_study.py
   # now checks the pairing instead of relying on the deploy to find it.
   - CLAUDE.md
+  - AGENTS.md
   - DESIGN.md
   # legacy D3 / notebook pages from the previous portfolio (kept in git, not built)
   - profile_nswrent.html

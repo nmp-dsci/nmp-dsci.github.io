@@ -354,7 +354,7 @@ def svg_tag(node) -> str:
     return node.tag.split("}")[-1] if isinstance(node.tag, str) else ""
 
 
-# Presentation mode (CLAUDE.md, "the rubric"): a spine heading is a stable
+# Presentation mode (AGENTS.md, "the rubric"): a spine heading is a stable
 # label followed by ` — ` and the section's assertion, so the one thing a
 # scanner reliably reads carries a claim instead of naming a topic. The label
 # keeps the spine checkable and keeps `sections[].n` aligned to the numbering.
@@ -443,7 +443,7 @@ def check_budget(rep: Report, body: str, kind: str) -> None:
 
 
 def check_fig_titles(rep: Report, body: str) -> None:
-    """Every figure is introduced before it is read (CLAUDE.md, "presentation mode").
+    """Every figure is introduced before it is read (AGENTS.md, "presentation mode").
 
     A `.fig-title` above the frame names what the chart is; the caption under it
     says what it shows. Checked on author-placed figures only — the layout's

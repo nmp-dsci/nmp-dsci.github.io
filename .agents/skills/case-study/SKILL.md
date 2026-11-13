@@ -41,7 +41,7 @@ at**. A fact with no path does not go in the case study.
 ```bash
 REPO=../data-qa-agent
 sed -n '1,120p' $REPO/README.md
-cat $REPO/AGENTS.md $REPO/CLAUDE.md 2>/dev/null
+cat $REPO/AGENTS.md 2>/dev/null
 cat $REPO/SECURITY.md 2>/dev/null
 ls $REPO/.github/workflows/ && sed -n '1,80p' $REPO/.github/workflows/deploy-*.yml
 ls -R $REPO/infra 2>/dev/null | head -60

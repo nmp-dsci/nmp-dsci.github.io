@@ -9,7 +9,7 @@
 #              `media:`. DESIGN.md is the brief behind all of it.
 #   Validate:  uv run --with pyyaml --no-project python scripts/lint_case_study.py \
 #                _projects/<slug>.md --repo ../<repo-dir>
-#   Generate:  /case-study ../<repo-dir>   (see .claude/skills/case-study/)
+#   Generate:  /case-study ../<repo-dir>   (see .agents/skills/case-study/)
 #
 # Comments say what goes in each field and where to find it in a repo.
 # ============================================================================
