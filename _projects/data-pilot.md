@@ -4,7 +4,7 @@ short: "Pilot"   # the matrix column header on a phone
 summary: >-
   A conversational data agent over ~3.2M rows of NSW property data: plain English in,
   governed SQL, a chart and a written report out, over only the rows you may see. A
-  walk-in demo on AWS, with Explore and the SQL editor live against the real marts and
+  demo on AWS, with Explore and the SQL editor running on the real marts and
   chat replaying recorded agent runs.
 tldr: >-
   Governed NL→SQL in production: Postgres RLS and an sqlglot AST guard decide what the model may touch; merging to main deploys the stack under GitHub OIDC, no stored keys.
@@ -213,7 +213,7 @@ Demo mode is a decision, not a limitation:
   <figcaption><b>The demo declares its split at the front door.</b> Source: the entry screen of the live demo, <code>deqfc8b0u8s64.cloudfront.net</code>.</figcaption>
 </figure>
 
-[Open the live demo ↗](https://deqfc8b0u8s64.cloudfront.net) · [Repository ↗](https://github.com/nmp-dsci/data-qa-agent)
+{% include demo-link.html url=page.links.demo %} · [Repository ↗](https://github.com/nmp-dsci/data-qa-agent)
 
 ## 2 · Agent architecture — the model never touches the database
 

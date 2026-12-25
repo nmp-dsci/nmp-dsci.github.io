@@ -72,7 +72,7 @@
 
     <div class="sys-actions">
       <a class="btn btn-sm" href="{{ p.url | relative_url }}">Read the case study</a>
-      {%- if c_demo != "" %}<a class="lnk" href="{{ c_demo }}" target="_blank" rel="noopener">Open the live demo ↗</a>{% endif -%}
+      {%- if c_demo != "" %}{% include demo-link.html url=c_demo class="lnk" %}{% endif -%}
     </div>
   </div>
 

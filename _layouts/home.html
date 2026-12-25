@@ -24,7 +24,7 @@ layout: default
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="label kick">{{ site.data.site.role }} · Sydney · {{ naws }} systems in production on AWS{% if nbench > 0 %} · {{ nbench }} on a public benchmark{% endif %}</p>
+      <p class="label kick">{{ site.data.site.role }} · Sydney · {{ naws }} systems deployed on AWS{% if nbench > 0 %} · {{ nbench }} on a public benchmark{% endif %}</p>
       <h1>{{ site.data.site.tagline }}</h1>
       <p class="dek">{{ site.data.site.strapline }}</p>
       <div class="hero-cta">
@@ -39,8 +39,8 @@ layout: default
 <section class="section-band" id="work" aria-labelledby="work-h">
   <div class="wrap">
     <div class="sec-head">
-      <h2 id="work-h">{% if naws == 3 %}Three{% elsif naws == 4 %}Four{% else %}{{ naws }}{% endif %} systems live on AWS{% if nbench == 1 %}, and one loop on a public benchmark{% elsif nbench > 1 %}, and {{ nbench }} loops on public benchmarks{% endif %}</h2>
-      <span class="aside">demo mode on every public URL — read-only, no keys, no inference</span>
+      <h2 id="work-h">{% if naws == 3 %}Three{% elsif naws == 4 %}Four{% else %}{{ naws }}{% endif %} systems deployed on AWS{% if nbench == 1 %}, and one loop on a public benchmark{% elsif nbench > 1 %}, and {{ nbench }} loops on public benchmarks{% endif %}</h2>
+      <span class="aside">{% if site.data.site.demos_awake %}demo mode on every public URL — read-only, no keys, no inference{% else %}demos paused between uses, started on request{% endif %}</span>
     </div>
     <div class="systems">
       {%- for p in live %}{% include system-row.html project=p %}{% endfor -%}

@@ -1,0 +1,11 @@
+{%- comment -%}
+  One switch for every demo link: `demos_awake` in _data/site.yml. The AWS demos
+  are paused between uses, and a paused App Runner service answers 404, so while
+  they sleep the link offers a demo instead of opening a dead page.
+  Params: url (the demo), class (optional).
+{%- endcomment -%}
+{%- if site.data.site.demos_awake -%}
+<a{% if include.class %} class="{{ include.class }}"{% endif %} href="{{ include.url }}" target="_blank" rel="noopener">Open the live demo ↗</a>
+{%- else -%}
+<a{% if include.class %} class="{{ include.class }}"{% endif %} href="{{ site.data.site.linkedin }}" target="_blank" rel="noopener">Ask for a demo ↗</a>
+{%- endif -%}
