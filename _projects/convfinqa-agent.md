@@ -1,17 +1,17 @@
 ---
 title: ConvFinQA Agent
 short: "Conv\u00ADFinQA"   # the matrix column header on a phone; the soft hyphen lets it break when a column is narrow
-headline: "Optimised from 73.0% to 90.5%, promoted only on significance"
+headline: "Optimised from 77.1% to 90.5%, promoted only on significance"
 summary: >-
-  Multi-turn financial Q&A over filings, optimised from 73.0% to 90.5% across four gated
-  versions. Four typed agents, a loop that promotes only on significance, then the champion's
+  Multi-turn financial Q&A over filings, optimised from 77.1% to 90.5% on the same 349
+  questions. Four typed agents, a loop that promotes only on significance, then the champion's
   prompts in one Claude session.
 tldr: >-
   Four typed agents, a teacher that rewrites one prompt per experiment, a significance gate on
   349 unseen questions that promoted v8, and a runtime test that scored 90.5% in one session.
 outcome: >-
-  Accuracy optimised from 73.0% to 90.5% across four gated versions, each gain traced to a named
-  cause and a p-value.
+  Accuracy optimised from 77.1% to 90.5% on the same 349 questions, in two promotions, each
+  traced to a named cause and a p-value.
 proof_line: >-
   sdk_v1 scored 90.5% (316/349) over the v8 pipeline's 81.7% on the same unseen gate questions,
   +8.9 pp with one-sided clustered McNemar p 0.0003; v8 itself was the one campaign promotion
