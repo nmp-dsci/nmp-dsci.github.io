@@ -213,7 +213,7 @@ p-value.
   <p class="go">↳ <a href="/projects/convfinqa-agent/eval-loop/">how v8 was promoted</a> · <a href="/projects/convfinqa-agent/sdk-vs-llm/">how the runtime was tested</a></p>
 </div>
 
-The live URL is a read-only operator console over the committed evidence:
+The demo is a read-only operator console over the committed evidence:
 
 | Surface | What a visitor sees |
 |---|---|
@@ -225,7 +225,7 @@ The live URL is a read-only operator console over the committed evidence:
 
 Every write answers 403 (`owner_token_unset`); `DEMO_MODE` is baked into the image.
 
-[Open the live demo ↗](https://vrpy25pewm.ap-southeast-1.awsapprunner.com) ·
+{% include demo-link.html url=page.links.demo %} ·
 [Repository ↗](https://github.com/nmp-dsci/ConvFinQA-agent)
 
 ## 2 · Agent architecture — four typed boundaries, or one session

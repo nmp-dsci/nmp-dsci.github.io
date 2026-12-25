@@ -41,13 +41,13 @@ layout: default
       {%- if lead_m %}<span><b>{{ p_metric }}</b> {{ p_mlabel }}</span>{% endif -%}
       {%- if lead_m and p_cost != "" %}<span><b>{{ p_cost }}</b></span>{% endif -%}
       {%- if p_score != "" %}<span><b>{{ p_score }}</b> rubric dimensions shipped</span>{% endif -%}
-      {%- if page.production.live %}<span><b>live</b>{% if p_region != "" %} · {{ p_region }}{% endif %}</span>{% endif -%}
+      {%- if page.production.live %}<span><b>{% if site.data.site.demos_awake %}live{% else %}deployed{% endif %}</b>{% if p_region != "" %} · {{ p_region }}{% endif %}</span>{% endif -%}
       {%- if lead_m == false and p_cost != "" %}<span><b>{{ p_cost }}</b></span>{% endif -%}
       <span><b data-reading-time>—</b> read · 7 sections</span>
     </p>
 
     <div class="head-actions">
-      {%- if l_demo != "" %}<a class="btn" href="{{ l_demo }}" target="_blank" rel="noopener">Open the live demo ↗</a>{% endif -%}
+      {%- if l_demo != "" %}{% include demo-link.html url=l_demo class="btn" %}{% endif -%}
       {%- if l_repo != "" %}<a class="lnk" href="{{ l_repo }}" target="_blank" rel="noopener">Repository ↗</a>{% endif -%}
       <a class="lnk" href="#s7">Jump to the scorecard</a>
     </div>
@@ -111,7 +111,7 @@ layout: default
           {%- endif %}
           {%- if p_cost != "" %}<dt>Cost</dt><dd>{{ p_cost }}</dd>{% endif %}
           {%- if l_repo != "" %}<dt>Code</dt><dd><a href="{{ l_repo }}" target="_blank" rel="noopener">Repository ↗</a></dd>{% endif %}
-          {%- if l_demo != "" %}<dt>Demo</dt><dd><a href="{{ l_demo }}" target="_blank" rel="noopener">Live demo ↗</a></dd>{% endif %}
+          {%- if l_demo != "" %}<dt>Demo</dt><dd>{% include demo-link.html url=l_demo %}</dd>{% endif %}
         </dl>
         {%- if page.production.live and p_region != "" or p_cost != "" or p_rung != "" %}
         <p class="rail-note">{% if page.production.live %}measured on the demo-mode deployment · read-only · no public inference{% else %}measured on the author's runs · nothing is served{% endif %}</p>

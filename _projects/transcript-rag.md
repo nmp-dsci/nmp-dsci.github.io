@@ -4,7 +4,7 @@ short: "RAG"   # the matrix column header on a phone
 summary: >-
   An evaluation-first RAG workbench over 102 YouTube transcripts: hybrid BM25 + dense retrieval,
   cross-encoder reranking and a Neo4j entity/claim graph, with four answer paths raced on one
-  chunk-labelled golden set. Live on AWS as a read-only workbench.
+  chunk-labelled golden set. Deployed on AWS as a read-only workbench.
 tldr: >-
   RAG matches full-transcript answers at 6.1× fewer tokens — a chunk-labelled golden set, an 8-config ablation, a CI gate that re-scores every committed run.
 headline: "Retrieval you can <em>prove</em>, at 6.1× fewer tokens"
@@ -209,7 +209,7 @@ The live deployment is the same app in demo mode: read-only, keyless, no inferen
 
 No composer, no ingestion: every write is a 403.
 
-[Open the demo ↗](https://iibze7vuqr.ap-southeast-2.awsapprunner.com) ·
+{% include demo-link.html url=page.links.demo %} ·
 [repo ↗](https://github.com/nmp-dsci/transcript-rag-agent)
 
 <figure class="evidence">
