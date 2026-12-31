@@ -152,7 +152,7 @@ Re-run in each system's own repo: ConvFinQA on 2026-09-06, the other two on 2026
 |---|---|---|
 | Data Pilot pack | `grep -c '^- case_key:' evals/cases/*.yaml` | 11 + 11 + 10 = **32**; 2 `ready`, 30 `draft` |
 | Data Pilot cycles | `ls docs/evals/` | 001 PASS · 002 FAIL, not shipped · 003 PASS |
-| ConvFinQA corpus | `convfinqa.data.loader` | 200 conversations, **770** questions, **309** never-seen |
+| ConvFinQA corpus | `convfinqa.data.loader` | 200 conversations, **770** questions, **309** that no optimiser saw at the GEPA stage |
 | ConvFinQA splits | `python -c "import json;print(json.load(open('evaluation/splits/eval_loop_v2.json'))['stats'])"` | train 100 / gate 100 reports · 368 / 349 questions · holdout reserved, opened **0** |
 | ConvFinQA registry | `cat evaluation/registry.json` | v1 0.72987 · v2 0.771429 · v3_1 0.762338 · v5 0.796791 (n=187) · aliases champion `v8`, sdk_champion `sdk_v1` |
 | ConvFinQA gate | `python -m convfinqa.tracking.gate` | v1, v2, v3_1 at 770 rows consistent; champion v8 81.66% vs floor −0.50% (empty registry metrics); **PASSED**, vacuously |
@@ -173,7 +173,7 @@ Two earlier systems, not published as case studies, ran the same discipline.
 ## Failure modes — the ways a gate quietly stops gating
 
 - **Self-grading** — a model scoring its own family rewards its own phrasing. Fix: Data Pilot's judge refuses and records `skipped`; Transcript RAG flags `self_graded`. Grade-and-footnote gives a number nobody can use.
-- **A better average hiding per-case flips** — fired three times: 002 improved its target metric and would have shipped on any headline rule; v3_1 fixed 61, broke 68, −0.91%; v4 lifted the retriever's unseen recall while the calculator fell .618 → .500. Fix: a list of case ids or a per-agent panel, never the average.
+- **A better average hiding per-case flips** — fired three times: 002 improved its target metric and would have shipped on any headline rule; v3_1 fixed 61, broke 68, −0.91%; v4 lifted the retriever's gate-split recall while the calculator fell .618 → .500. Fix: a list of case ids or a per-agent panel, never the average.
 - **Goldens without labels** — "this answer was good" cannot say *why* retrieval failed. Fix: chunk ids, Transcript RAG's costliest labels and the only reason its ablation means anything; reference-free metrics cannot measure what retrieval missed.
 - **A "held-out" split that isn't** — two 60/40 splits over the same 200 conversations, both seeded 42, `pandas.sample` versus `random.shuffle` as the DSPy backend performed it; they agree on only **78 of 120**. Fix: only the second supports a held-out claim, so `optimizer_split()` lives in the data loader with that fact in its docstring.
 - **A grader that measures the wrong thing** — cycle 001's first attempt returned `avg_weekly_rent` against a grader pinned to `total_weekly_rent`; G1 hit 0.0 on an improvement. Fix: the grader fix bumped the pack version, and `eval_compare.py` refuses to compare across pack versions — re-baselined and re-earned, a full re-run each time it fires.

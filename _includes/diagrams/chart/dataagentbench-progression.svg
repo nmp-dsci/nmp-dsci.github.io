@@ -1,5 +1,5 @@
 <svg class="dia" viewBox="0 0 340 190" role="img" aria-label="Pass@1 on the 54 DataAgentBench leaderboard questions by agent version in the order they were built, one trial each, drawn as the Runs tab draws it, in percent (Pass@1 is the board's mean over its 12 datasets): one point per version, an accent line joining the versions that held the title, from v0 at 44.0% through v2, v4 and v6 to v8 at 90.4%, with the answers gained at each promotion on the line. Open points did not take the title: v1 the SQL rebuild below v0, v3 beaten by the model switch, v5 by round three, v7 tied v6 on answers and lost on SQL. Under each version, how it was made: base, a rebuild, an optimiser round, or a model change to Sonnet or Opus. The public leaderboard's first and second places are dashed lines at 94.7% and 90.6% over five trials; v8's point sits on the second.">
-  <title>44.0% to 90.4% along the champion line; v8 sits on the board's second line, one trial against five</title>
+  <title>44.0% to 90.4% along the champion line; one in-sample trial, never submitted, so the board lines are orientation only</title>
   <!-- y = 118 - p * 96, p the fraction; labels in percent · x = 51 + 32 i -->
   <g><title>gridlines at 25, 50, 75 and 100 percent; the axis is 0</title>
     <line class="gl" x1="36" y1="94" x2="324" y2="94"/><line class="gl" x1="36" y1="70" x2="324" y2="70"/>
@@ -11,7 +11,7 @@
   <g><title>#1 on the public board · Permute EQ (Claude Opus 5) · Pass@1 94.67% over five trials · five prompt variants across the 54 · data/index/leaderboard.json</title>
     <line class="ed dash" style="marker-end:none" x1="36" y1="27.1" x2="324" y2="27.1"/>
     <text class="tx s" x="38" y="24" style="text-anchor:start">#1 Permute EQ 94.7</text></g>
-  <g><title>#2 on the public board · Scout (OceanBase Lab, GLM-5.2) · Pass@1 90.62% over five trials · question-shaped workflow operators · v8's one-trial 90.4% sits 0.2 pp under this line</title>
+  <g><title>#2 on the public board · Scout (OceanBase Lab, GLM-5.2) · Pass@1 90.62% over five trials · question-shaped workflow operators · v8's one in-sample trial is not comparable to five submitted ones</title>
     <line class="ed dash" style="marker-end:none" x1="36" y1="31" x2="324" y2="31"/>
     <text class="tx s" x="38" y="44" style="text-anchor:start">#2 Scout 90.6</text></g>
 

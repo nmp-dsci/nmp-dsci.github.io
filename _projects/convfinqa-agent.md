@@ -1,33 +1,33 @@
 ---
 title: ConvFinQA Agent
 short: "Conv\u00ADFinQA"   # the matrix column header on a phone; the soft hyphen lets it break when a column is narrow
-headline: "Optimised from 73.0% to 90.5%, promoted only on significance"
+headline: "One session scored 90.5% where the pipeline scored 81.7%"
 summary: >-
-  Multi-turn financial Q&A over filings, optimised from 73.0% to 90.5% across four gated
-  versions. Four typed agents, a loop that promotes only on significance, then the champion's
-  prompts in one Claude session.
+  Multi-turn financial Q&A over filings, where prompt search took 73.0% to 77.1% on 770 held-out
+  questions. On the 349-question gate split, the champion's prompts in one Claude session then
+  scored 90.5% against the four-agent pipeline's 81.7%.
 tldr: >-
   Four typed agents, a teacher that rewrites one prompt per experiment, a significance gate on
-  349 unseen questions that promoted v8, and a runtime test that scored 90.5% in one session.
+  a fixed 349-question split that promoted v8, and a runtime test that scored 90.5% in one session.
 outcome: >-
-  Accuracy optimised from 73.0% to 90.5% across four gated versions, each gain traced to a named
-  cause and a p-value.
+  Prompt search lifted 73.0% to 77.1% on 770 held-out questions; one Agent SDK session then
+  scored 90.5% on the gate split.
 proof_line: >-
-  sdk_v1 scored 90.5% (316/349) over the v8 pipeline's 81.7% on the same unseen gate questions,
+  sdk_v1 scored 90.5% (316/349) over the v8 pipeline's 81.7% on the same 349 gate-split questions,
   +8.9 pp with one-sided clustered McNemar p 0.0003; v8 itself was the one campaign promotion
   in seven, +4.6 pp over v2 at p 0.040.
 tags: [Agents]
 # the card and the page header lead with the optimisation result; cost and rubric follow
 lead: metric
 metric: "90.5%"
-metric_label: "unseen gate split (316/349) · one session over the 81.7% pipeline"
+metric_label: "gate split, 316/349 · one session against the pipeline's 81.7%"
 featured: true
 order: 1
 deep: [eval-loop, sdk-vs-llm]
 sections:
   - n: 1
     summary: >-
-      Four named causes take the number from 73% to 90.5%; the caveats sit on the same slide.
+      Four named causes move the number, on two denominators the slide keeps apart.
   - n: 2
     summary: >-
       A bundle is a composition of four prompt lineages, which is what makes a one-agent change attributable.
@@ -71,7 +71,7 @@ skills_detail:
 # ---- links ------------------------------------------------------------------
 links:
   repo: https://github.com/nmp-dsci/ConvFinQA-agent
-  demo: https://vrpy25pewm.ap-southeast-1.awsapprunner.com
+  demo: ""   # paused 2026-10-12 (nmp-central-ai/.lavish/s05_aws-pause-plan.html); resumable on the same URL
 
 # ---- media ------------------------------------------------
 media:
@@ -92,12 +92,13 @@ architecture:
   caption: "turn → triage → preprocess → retriever → calculator → answer; number turns short-circuit at the retriever; the four prompts compose into one bundle, t2.p2.r5.c2 for the champion"
   loop_diagram: "diagrams/loop/convfinqa-agent.svg"
   loop_takeaway: >-
-    The loop changes one agent per experiment and promotes only when the unseen evidence is significant.
+    The loop changes one agent per experiment and promotes only when the gate-split evidence is significant.
   loop_caption: "manifest → run → trace → score → teacher → propose → register → gate → release → deploy → observe, then the next experiment; a campaign is up to five against one fixed gate split. The choke point and the human checks sit off the ring. Release exists but has never been opened."
 
 # ---- how and where it runs --------------------------------------------------
 production:
-  live: true
+  live: true     # deployed to AWS: the stack exists and resumes with one command
+  paused: 2026-10-12 # App Runner paused 2026-10-12 to save cost; the page shows the deployed build instead
   order: 1
   surface: >-
     Read-only operator console: chat replays 8 recorded conversations; Evaluations, Dataset,
@@ -139,7 +140,7 @@ production:
     - dimension: gate
       status: shipped
       how: >-
-        Net positive on the fixed unseen split *and* one-sided cluster-corrected McNemar p <
+        Net positive on the fixed gate split *and* one-sided cluster-corrected McNemar p <
         0.05, with a bootstrap CI on every verdict; `--promote` refused on train evidence. Three
         earlier promotions rolled back under it; v8 is the first that passed. CI re-scores the
         champion from its CSV on every PR — but v8's registry metrics are empty, so that floor
@@ -200,12 +201,12 @@ back at earlier turns. The benefit is a loop whose every gain has a cause, a reg
 p-value.
 
 <div class="slide" id="slide-1a">
-  <h3><span class="n">1a</span>From 73% to 90.5%, in four named causes</h3>
+  <h3><span class="n">1a</span>Four versions, four named causes, and two denominators</h3>
   <p class="fig-title">Figure · optimising the ConvFinQA system · llm = four agents, sdk = one Claude session</p>
   <div class="dia-frame">{% include diagrams/chart/convfinqa-progression.svg %}</div>
   <ul>
     <li><b>llm-v2 →</b> a GEPA run over DSPy, rewriting all four agent prompts.</li>
-    <li><b>llm-v8 →</b> the loop blamed the retriever, changed one prompt, cleared a significance gate on 349 unseen questions.</li>
+    <li><b>llm-v8 →</b> the loop blamed the retriever, changed one prompt, cleared a significance gate on the 349-question gate split.</li>
     <li><b>sdk-v1 →</b> those four prompts distilled into one Claude session.</li>
     <li><b>Read the bars, not the gaps.</b> <code>llm-v1</code> and <code>llm-v2</code> are scored on all 770 questions; <code>llm-v8</code> and <code>sdk-v1</code> on the 349-question gate split. Only the last two are a paired comparison.</li>
     <li><b>Why not "human-level"?</b> Model and architecture moved together, and the split is drawn from the paper's public train pool — not the sealed holdout, which has been opened 0 times.</li>
@@ -213,7 +214,8 @@ p-value.
   <p class="go">↳ <a href="/projects/convfinqa-agent/eval-loop/">how v8 was promoted</a> · <a href="/projects/convfinqa-agent/sdk-vs-llm/">how the runtime was tested</a></p>
 </div>
 
-The live URL is a read-only operator console over the committed evidence:
+The deployed build is a read-only operator console over the committed evidence. It has been
+paused since 12 Oct 2026 to save cost, and one command resumes it on the same URL:
 
 | Surface | What a visitor sees |
 |---|---|
@@ -225,8 +227,12 @@ The live URL is a read-only operator console over the committed evidence:
 
 Every write answers 403 (`owner_token_unset`); `DEMO_MODE` is baked into the image.
 
-[Open the live demo ↗](https://vrpy25pewm.ap-southeast-1.awsapprunner.com) ·
-[Repository ↗](https://github.com/nmp-dsci/ConvFinQA-agent)
+<figure class="evidence">
+  <img src="/assets/img/convfinqa/demo-console.png" alt="The ConvFinQA operator console from the deployed build: a recorded conversation replayed turn by turn, with the bundle id, the agent stages and the gold answer beside each turn" loading="lazy">
+  <figcaption><b>The console as it ran on AWS before the pause.</b> Every surface reads committed evidence, so the screenshot is the whole product. Source: <code>ConvFinQA-agent/frontend/</code>.</figcaption>
+</figure>
+
+[Repository ↗](https://github.com/nmp-dsci/ConvFinQA-agent) · demo paused since 12 Oct 2026 to save cost
 
 ## 2 · Agent architecture — four typed boundaries, or one session
 

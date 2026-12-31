@@ -60,11 +60,34 @@ a level, not to cut a fact.
 | `_projects/` | **1,800** | the 60–90 second scan; mechanism belongs on the deep page |
 | `_practices/` | **2,200** | one pattern across three systems, each section a mini-case, plus an evidence table where every count carries its command |
 | `_deep/` | **2,500** | the "in full" level — the page the other two link down to |
+| `_articles/` | **1,800** | one result per article: the scan, then the evidence table |
 | a standalone page | **800** | About and the like |
 
-`_practices/production-scale.md` sits at 2,429 against 2,200 and is over on
+`_practices/production-scale.md` sits at 2,455 against 2,200 and is over on
 purpose: the excess is its three-rung comparison table and its evidence
 section, and both are the page.
+
+### Articles — one result, its evidence, and what it shows
+
+An article (`_articles/<slug>.md`, at `/articles/<slug>/`) has no spine label:
+each H2 is the claim, measured whole at 4–16 words. Its front matter carries
+what the layout prints and the lint checks:
+
+| Field | Holds | Checked |
+|---|---|---|
+| `track`, `order` | which of the six tracks in `_data/tracks.yml`, and where in it | refs resolve |
+| `projects`, `repos` | the case studies it draws on (may be empty) and the repos, from `_data/repos.yml` | refs resolve; a private repo is never linked |
+| `tldr` | three questions a reader would ask, each answered in ≤ 30 words | count and length |
+| `capabilities`, `shows` | the `_data/capabilities.yml` ids it evidences, and the one line of what it shows | refs resolve |
+| `numbers` | every figure the page states: value, what it is out of, source file, caveat | each source exists in the sibling checkout; a body figure not listed warns |
+| `media.hero` | ready, or a briefed placeholder with a fallback or none (D3) | kind, status, brief |
+| `card` | the stat the cards print, and optionally the chart they draw | — |
+
+A source whose file name would name a person or a third party the page keeps
+anonymous is cited by glob (`transcript-rag-agent/.lavish/s30_*.html`); the lint
+requires the glob to match exactly one file. Charts for articles come from
+`scripts/make_charts.py`, stills and loops from `scripts/make_media.sh`, and
+each spec or line there names where its number or frame came from.
 
 ### Order, always
 
@@ -170,8 +193,12 @@ uv run --with pyyaml --no-project python scripts/lint_case_study.py \
 docker run --rm -e JEKYLL_NO_BUNDLER_REQUIRE=true -v "$PWD":/site -w /site \
     ghp-jekyll:local jekyll build -d /site/_probeout -q
 
-# layout + axe across 11 pages × 3 widths × 2 themes
+# layout + axe + motion across 16 pages × 3 widths × 2 themes
 node scripts/audit_pages.mjs http://127.0.0.1:8790
+
+# the preview build: briefed media placeholders render, labelled (D3)
+docker run --rm -e JEKYLL_NO_BUNDLER_REQUIRE=true -v "$PWD":/site -w /site \
+    ghp-jekyll:local jekyll build --config _config.yml,_config.preview.yml -d /site/_probe_preview -q
 ```
 
 CI runs the lint and the contrast audit on every pull request
@@ -200,19 +227,23 @@ The loop, the selector-to-source table and the close-out checks are in
 
 | Path | What it is |
 |---|---|
-| `_projects/` | case studies · seven-section spine · the home-page matrix reads their front matter |
+| `_projects/` | case studies · seven-section spine · `/production/`'s matrix reads their front matter |
+| `_articles/` | one result each · six tracks · the home row, the index and the skills matrix read their front matter |
 | `_practices/` | one pattern across all three systems · five-section spine |
 | `_deep/<slug>/<name>.md` | one system's setup in full, at `/projects/<slug>/<name>/` · five-section spine |
 | `_includes/diagrams/chart/` | evidence figures — the ones that satisfy P2 |
 | `_includes/diagrams/{agent,topology,loop,runtime}/` | structural diagrams |
 | `_data/rubric.yml` | the nine production dimensions, the status vocabulary, the rungs |
+| `_data/work.yml` · `_data/home.yml` | the home bento's tiles, and the showreel slot and the four picked articles |
+| `_data/tracks.yml` · `_data/capabilities.yml` · `_data/repos.yml` | the six tracks, the sixteen capabilities, and every repo with its visibility |
+| `scripts/make_charts.py` · `scripts/make_media.sh` | the article charts and the site's stills and loops, each naming its source |
 | `scripts/lint_case_study.py` | the contract, executable |
 | `DESIGN.md` | the visual brief and the never-list |
 | `.lavish/sNN_*.html` | the review artifact written before each change |
 
 Seven `_projects/` pages carry `published: false` (decision D4a — the site shows
-only the four systems that are live on AWS or a public benchmark; DABstep Loop came
-off on 2026-09-26, with its deep page). They do not render and the lint skips
+only the four systems deployed to AWS, paused since 12 Oct 2026 to save cost, or on
+a public benchmark; DABstep Loop came off on 2026-09-26, with its deep page). They do not render and the lint skips
 them; do not spend rubric work on them without changing that decision first.
 
 ---

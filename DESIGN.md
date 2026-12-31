@@ -10,6 +10,13 @@ system, make the rubric matrix the star, and rebuild the case study as a
 reading surface. Scored 137/145 (94%) against the twelve-dimension design rubric
 in that artifact; the site it replaces scored 73/145 (50%).
 
+Refactored 31 Dec 2026 from `.lavish/s13_portfolio-refactor-plan.html`, decisions
+D1–D11: **Option A, "Showreel"** — the home page shows the work (a showreel slot,
+a bento of systems, four articles, six tracks); nineteen articles carry one result
+each; the rubric matrix moved to `/production/`; dark is the default theme and a
+light choice is remembered. The tokens, the type and the evidence rules below
+carried over unchanged.
+
 ---
 
 ## 1. Who it is for and what it has to do
@@ -19,14 +26,19 @@ the author. They arrive from LinkedIn, a CV, or a GitHub profile, and they scan
 for 60–90 seconds before deciding to read or leave. Research (NN/g) says they
 will get through at most ~28% of the words on any page.
 
-**The one action:** open a case study, then start a conversation. Every page
-ends in a next step; no page dead-ends at the footer.
+**The one action:** open a case study or an article, then start a conversation.
+Every page ends in a next step; no page dead-ends at the footer.
 
 **Their objection:** "anyone can demo an LLM — can he run one?" The nine-dimension
-production rubric, the honest ●/◐/○ scores and the live AWS demos exist to
-answer exactly that, so they must be reachable in the first viewport.
+production rubric, the honest ●/◐/○ scores and the deployed AWS demos exist to
+answer exactly that. The demos have been paused since 12 Oct 2026 to save cost,
+so recordings and screenshots of the deployed builds stand in for them; the
+rubric lives at `/production/`, one click from every page, and every home tile
+carries the number its system was judged on.
 
-**What we are not:** a design portfolio, an agency site, or a blog. Nothing here
+**What we are not:** a design portfolio or an agency site. The articles are
+evidence, not a blog: each opens on one result with its denominator and its
+caveat, and ends with every number beside the file it came from. Nothing here
 should look like a template, and nothing should look like a pitch deck.
 
 ---
@@ -74,7 +86,13 @@ should look like a template, and nothing should look like a pitch deck.
 
 ### Motion
 - Micro only: 300ms `--dur` with `--ease` on hover, focus and reveal. No
-  scroll-jacking, no parallax, no autoplay video, no 3D.
+  scroll-jacking, no parallax, no 3D.
+- **The motion rule (D10, D11).** A muted loop of at most 15 s may play while at
+  least half of it is in view, always with a visible pause control, and never
+  under `prefers-reduced-motion`, where its poster holds. A film with sound
+  sits behind a click-to-load facade (YouTube-nocookie, or a local file with
+  captions) and never autoplays. Budgets: a loop ≤ 1.5 MB with no audio track,
+  a still ≤ 250 KB (`assets/js/media.js`, `_includes/media.html`).
 - Every transition reads `--dur`, so `prefers-reduced-motion` disables the lot
   by changing one token.
 - Focus is always visible: a 2px `--focus` ring with a 2px offset.
@@ -86,6 +104,16 @@ should look like a template, and nothing should look like a pitch deck.
 - Figures caption the *takeaway*, not the topic, and name their source.
 - Honest ratings are the point: a hollow dot with a reason is worth more than a
   row of filled ones, so `partial` and `designed` are never faded out.
+- **The generated-media rule (D11).** Every image, loop and film is a crop, a
+  re-encode or a montage of a real frame, and `scripts/make_media.sh` names the
+  frame each one came from — or it is something a system on this site made,
+  and its chip says so (`made by a coding agent`, `painted on the Mac`). Nothing
+  is generated to stand in for a result. Private repos give UI stills and
+  finished films only: no code, no keys, no cloned voice.
+- **Anonymous stays anonymous.** A source whose file name would name a person or
+  a third party the page keeps anonymous is cited by glob
+  (`transcript-rag-agent/.lavish/s30_*.html`); the lint resolves the glob to
+  exactly one file, so the citation is still checkable.
 
 ---
 
@@ -99,13 +127,19 @@ Committed as rules so they survive future sessions:
 3. **No accent outside action, link and "shipped".**
 4. **No decorative background pattern.** The old grid-paper background competed
    with 2,700 words of prose on every case study.
-5. **No placeholder for media that does not exist.** No "video coming", no
-   "reel coming". If it isn't recorded, the slot isn't rendered.
+5. **No placeholder on the live site.** A briefed slot — what to record, and
+   to what spec — renders only in a preview build (`_config.preview.yml`); live,
+   it shows its fallback still, or nothing (D3). Retired 31 Dec 2026 (D11): "no
+   placeholder for media that does not exist", because the slots exist so the
+   media can be dropped in without a layout change.
 6. **No headline metric strip.** Three big numbers with no stakes read as a
    pitch deck, and benchmark figures are not wins. Proof belongs inside the
    system row and the matrix, attached to the system it describes.
-7. **No bare hero.** The first viewport carries the rubric matrix — the evidence
-   is the hero image.
+7. **No hero without real work in it.** The first viewport carries the
+   showreel slot: a deployed build and a film made by a system on this site,
+   as a still until the cut exists. The rubric matrix still opens
+   `/production/` (D9). Retired 31 Dec 2026 (D11): "the first viewport carries
+   the rubric matrix".
 8. **No purple, no Inter, no gradient cards, no uniformly rounded pastel
    panels, no wide letter-spacing on display type** — the named AI-slop
    signature. This site is meant to look engineered, not generated.
@@ -135,9 +169,11 @@ Committed as rules so they survive future sessions:
 16. **No second decorated keyword.** One `<em>` per page, in the `h1`. A page
     with two emphasised words has emphasised nothing.
 17. **No navigation surface with a hand-maintained list.** The nav dropdown, the
-    footer page tree and `#work` all read the same
-    `where production.live` query, so an unpublished project cannot leak into
-    one of them by being forgotten in another.
+    footer page tree and `/production/`'s systems all read the same
+    `live or bench` query, so an unpublished project cannot leak into one of
+    them by being forgotten in another. The home bento is curated in
+    `_data/work.yml`, so the lint's `data refs` check fails a tile whose hub or
+    lead article does not resolve to a published page.
 18. **No standalone control under 24×24px** (WCAG 2.5.8). Links set inline in a
     sentence are exempt and are left alone — padding them would wreck the line
     rhythm of the prose.
@@ -155,7 +191,10 @@ Committed as rules so they survive future sessions:
 
 | Surface | Job | Spine |
 |---|---|---|
-| Home | Answer "who, what, and can he run it?" in one viewport | hero + matrix → four systems → the nine dimensions → scale ladder → practices → contact |
+| Home | Show the work in one scroll | hero → showreel slot → bento of systems, each tile with its judged number → four articles → six tracks → the honest band → contact |
+| Articles index | Find one result fast | one feature → six tracks, each headed by an assertion, cards in the track's order |
+| Article | One result, its evidence and what it shows | hero → head → the short version + what this shows I can do → claims, each with its figure → every number with its file → caveats → next article |
+| Production | "Can he run it?", scored | rubric matrix → the systems → the nine dimensions → scale ladder → practices |
 | Case study | Reward a 90-second scan and a 12-minute read equally | header + TL;DR → TOC · prose · rail → scorecard → skills → next system |
 | Practice | Same reading template, no scorecard | header → TOC · prose · rail → applies-to → contact |
 | Deep page | One system's setup in full, under its case study, maintained every cycle; reached only from the case study's "go deep" link, never from the matrix | header → TOC · prose · rail → part-of → evidence note |
@@ -188,12 +227,15 @@ modern browser User-Agent, keep only the `/* latin */` blocks, download those
 | Case-study schema, paragraphs, summaries, proofs | `uv run --with pyyaml --no-project python scripts/lint_case_study.py --all --no-net` |
 | Build | `docker run --rm -e JEKYLL_NO_BUNDLER_REQUIRE=true -v "$PWD":/site -w /site ghp-jekyll:local jekyll build -d /site/_o -q` |
 | Layout, type floor, target size, axe, motion | `node scripts/audit_pages.mjs http://127.0.0.1:8801` |
+| Charts (a generator, not a check) | `uv run --no-project python scripts/make_charts.py [names]` — every spec names its source |
+| Media (a generator, not a check) | `bash scripts/make_media.sh` — every line names its frame |
 
 The first three run in `.github/workflows/lint.yml` on every push and pull
 request. The fourth needs a browser, so it is a local and pre-merge check: it
-sweeps twelve pages × three widths × two themes, runs axe-core over all of them,
-and asserts the motion contract (reduced motion, the frozen-animation case, and
-no-JavaScript). Setup is `npm i --no-save playwright axe-core`.
+sweeps sixteen pages × three widths × two themes, runs axe-core over all of them,
+and asserts the motion contract (reduced motion, the frozen-animation case,
+no-JavaScript, and the loops: held under reduced motion, playing in view, stopped
+by their pause control). Setup is `npm i --no-save playwright axe-core`.
 
 **The standard the site is held to:** axe-core reports **0 violations** across
 every page in both themes, and Lighthouse scores **100 accessibility, 100 best

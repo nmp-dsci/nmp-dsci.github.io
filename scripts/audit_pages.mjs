@@ -31,12 +31,16 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:8801').replace(/\/$/, '');
-const PAGES = ['/', '/about/', '/projects/data-pilot/', '/projects/convfinqa-agent/',
+const PAGES = ['/', '/about/', '/production/', '/articles/',
+  '/articles/convfinqa-seven-ways/', '/articles/agents-that-make-films/', '/articles/channel-agents/',
+  '/projects/data-pilot/', '/projects/convfinqa-agent/',
   '/projects/convfinqa-agent/eval-loop/', '/projects/convfinqa-agent/sdk-vs-llm/',
   '/projects/transcript-rag/',
   '/projects/dataagentbench/',
   '/practices/eval-loop/', '/practices/ways-of-working/',
   '/practices/production-scale/'];
+const MATRIX = '/production/';          // the rubric matrix moved off the home page (D9)
+const LOOPS = '/articles/agents-that-make-films/';   // a page with muted loops on it
 const WIDTHS = [390, 768, 1280];
 const SCHEMES = ['light', 'dark'];
 const MIN_FONT = 12.79;   // --t-2, minus a rounding hair
@@ -117,7 +121,8 @@ const layoutProbe = ({ minFont, minTarget }) => {
   };
 };
 
-const b = await chromium.launch();
+// Playwright's own Chromium when it is installed, else the machine's Chrome.
+const b = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
 
 /* ------------------------------------------- M1-M5, M9 across the whole grid */
 console.log(`\n=== layout · ${PAGES.length} pages x ${WIDTHS.length} widths x ${SCHEMES.length} themes ===`);
@@ -167,7 +172,7 @@ console.log('\n=== motion and degradation ===');
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage();
-  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.goto(BASE + MATRIX, { waitUntil: 'networkidle' });
   await p.waitForTimeout(400);
   const m = await p.evaluate(() => {
     const star = document.querySelector('.star');
@@ -197,7 +202,7 @@ console.log('\n=== motion and degradation ===');
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   const p = await ctx.newPage();
-  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.goto(BASE + MATRIX, { waitUntil: 'networkidle' });
   await p.waitForTimeout(500);
   const r = await p.evaluate(() => {
     const cells = [...document.querySelectorAll('.star .cell,.star .md')];
@@ -205,12 +210,34 @@ console.log('\n=== motion and degradation ===');
       allVisible: cells.every((c) => parseFloat(getComputedStyle(c).opacity) === 1) };
   });
   note(r.animating === 0 && r.allVisible, `M7 reduced motion: ${r.animating} animating, all visible=${r.allVisible}`);
+
+  /* M11 — under reduced motion a loop holds its poster: nothing plays, even in view. */
+  await p.goto(BASE + LOOPS, { waitUntil: 'networkidle' });
+  for (let y = 0; y < 6000; y += 450) { await p.evaluate((y) => window.scrollTo(0, y), y); await p.waitForTimeout(120); }
+  const v = await p.evaluate(() => { const vs = [...document.querySelectorAll('video[data-loop]')];
+    return { n: vs.length, playing: vs.filter((x) => !x.paused).length }; });
+  note(v.n > 0 && v.playing === 0, `M11 reduced motion holds every loop: ${v.playing} of ${v.n} playing (must be 0)`);
+  await ctx.close();
+}
+{
+  /* M12 — without reduced motion a loop plays once it is half in view, and its pause control works. */
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(BASE + LOOPS, { waitUntil: 'networkidle' });
+  const first = p.locator('video[data-loop]').first();
+  await first.scrollIntoViewIfNeeded();
+  await p.waitForTimeout(900);
+  const playing = await first.evaluate((x) => !x.paused);
+  const ctl = p.locator('.m-ctl').first();
+  let paused = false;
+  if (await ctl.isVisible()) { await ctl.click(); await p.waitForTimeout(200); paused = await first.evaluate((x) => x.paused); }
+  note(playing && paused, `M12 loop plays in view=${playing}, pause control stops it=${paused}`);
   await ctx.close();
 }
 {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
   const p = await ctx.newPage();
-  await p.goto(BASE + '/', { waitUntil: 'networkidle' });
+  await p.goto(BASE + MATRIX, { waitUntil: 'networkidle' });
   const cells = await p.locator('.cell').count();
   await p.locator('.nav-drop summary').click();
   const opens = await p.locator('.nav-drop-panel a').first().isVisible();

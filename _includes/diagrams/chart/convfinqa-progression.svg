@@ -1,6 +1,6 @@
 <svg class="dia" viewBox="0 0 240 134" role="img"
-     aria-label="Accuracy by version. The four-agent LLM pipeline: llm-v1 73.0 percent and llm-v2 77.1 percent, both scored on 770 questions; llm-v8 81.7 percent on the 349-question unseen gate split. The single Claude session, sdk-v1, 90.5 percent on the same 349 questions. A dashed line marks the 89.4 percent human-expert figure from the ConvFinQA paper, measured on a different split.">
-  <title>73.0% to 90.5%, across four gated versions</title>
+     aria-label="Accuracy by version. The four-agent LLM pipeline: llm-v1 73.0 percent and llm-v2 77.1 percent, both scored on 770 questions; llm-v8 81.7 percent on the 349-question gate split, the split that chose the champion. The single Claude session, sdk-v1, 90.5 percent on the same 349 questions. A dashed line marks the 89.4 percent human-expert figure from the ConvFinQA paper, measured on a different split.">
+  <title>Four gated versions on two denominators: 770 questions, then the 349-question gate split</title>
   <!-- y = 118 - (acc - 60) * 96/35 -->
   <g><title>gridlines at 70, 80 and 90 percent</title>
     <line class="gl" x1="36" y1="90.6" x2="236" y2="90.6"/>
@@ -21,7 +21,7 @@
     <text class="tx k" x="107" y="66.7">77.1</text>
     <text class="tx s" x="107" y="130">llm-v2</text></g>
 
-  <g><title>llm-v8 · 81.7% (285 of 349) on the unseen gate split · campaign c01 experiment 3: the teacher blamed the retriever, one prompt changed, +4.58 pp over llm-v2 at one-sided clustered McNemar p 0.040 · the champion the demo serves</title>
+  <g><title>llm-v8 · 81.7% (285 of 349) on the gate split · campaign c01 experiment 3: the teacher blamed the retriever, one prompt changed, +4.58 pp over llm-v2 at one-sided clustered McNemar p 0.040 · the champion the demo serves</title>
     <rect class="bar pro" x="140" y="58.4" width="34" height="59.6" rx="3"/>
     <text class="tx k" x="157" y="54.1">81.7</text>
     <text class="tx s" x="157" y="130">llm-v8</text></g>

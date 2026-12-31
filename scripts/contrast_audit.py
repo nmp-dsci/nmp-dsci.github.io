@@ -6,10 +6,12 @@ pass a contrast ratio is declared there in `@contrast` comment lines, e.g.
 
     /* @contrast --faint --bg 4.5 | --accent --panel 4.5 | --line-2 --bg 3.0 */
 
-This script resolves each token in both themes — the `:root` block (light, the
-reference palette) and the `:root[data-theme="dark"]` block, which inherits any
+This script resolves each token in every theme the file declares — the `:root`
+block (the reference palette, named by a `@theme-base <name>` comment, "light" if
+there is none) and each `:root[data-theme="<name>"]` override, which inherits any
 token it does not redefine — computes the WCAG 2.x contrast ratio, and exits
-non-zero if any declared pair falls short.
+non-zero if any declared pair falls short. Since D2 the reference palette is dark
+and the override is light.
 
     uv run --no-project python scripts/contrast_audit.py
     uv run --no-project python scripts/contrast_audit.py assets/css/tokens.css --quiet
@@ -97,9 +99,14 @@ def read_pairs(css: str) -> list[tuple[str, str, float]]:
 
 def audit(path: Path, quiet: bool = False) -> int:
     css = path.read_text(encoding="utf-8")
-    light = read_block(css, ":root")
-    dark = {**light, **read_block(css, ':root[data-theme="dark"]')}
-    themes = {"light": light, "dark": dark}
+    base = read_block(css, ":root")
+    named = re.search(r"@theme-base\s+([\w-]+)", css)
+    base_name = named.group(1) if named else "light"
+    themes = {base_name: base}
+    for name in sorted(set(re.findall(r':root\[data-theme="([\w-]+)"\]', css))):
+        if name != base_name:
+            themes[name] = {**base, **read_block(css, f':root[data-theme="{name}"]')}
+    light = base  # the guard below only asks that a reference block exists
 
     pairs = read_pairs(css)
     if not pairs:

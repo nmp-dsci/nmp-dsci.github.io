@@ -1,0 +1,24 @@
+# Every repo an article or a project page draws on, with its visibility as GitHub reports it
+# (`gh repo list nmp-dsci --json name,visibility`, 2026-12-31). A private repo has no `url`:
+# the site summarises it and never links it, and scripts/lint_case_study.py fails an article
+# that links one. `hub` is the case study that repo is written up as, where there is one.
+ConvFinQA-agent:      { title: ConvFinQA Agent,        visibility: public,  url: "https://github.com/nmp-dsci/ConvFinQA-agent", hub: convfinqa-agent }
+DataAgentBench:       { title: DataAgentBench Loop,    visibility: public,  url: "https://github.com/nmp-dsci/DataAgentBench", hub: dataagentbench }
+data-qa-agent:        { title: Data Pilot,             visibility: public,  url: "https://github.com/nmp-dsci/data-qa-agent", hub: data-pilot }
+transcript-rag-agent: { title: Transcript RAG,         visibility: private, hub: transcript-rag }
+nmp-ai-gateway:       { title: nmp-ai-gateway,         visibility: private }
+reels-agent:          { title: reels-agent,            visibility: private }
+ai-engineer-fit:      { title: ai-engineer-fit,        visibility: private }
+nmp-central-ai:       { title: nmp-central-ai,         visibility: public,  url: "https://github.com/nmp-dsci/nmp-central-ai" }
+tau2-loop:            { title: tau2-loop,              visibility: public,  url: "https://github.com/nmp-dsci/tau2-loop" }
+tau-telecom-sft:      { title: tau-telecom-sft,        visibility: public,  url: "https://github.com/nmp-dsci/tau-telecom-sft" }
+DABStep-loop:         { title: DABStep Loop,           visibility: public,  url: "https://github.com/nmp-dsci/DABStep-loop" }
+finance-rag-sft:      { title: finance-rag-sft,        visibility: public,  url: "https://github.com/nmp-dsci/finance-rag-sft" }
+vidore-v3-loop:       { title: vidore-v3-loop,         visibility: public,  url: "https://github.com/nmp-dsci/vidore-v3-loop" }
+rotation-tracker:     { title: rotation-tracker,       visibility: public,  url: "https://github.com/nmp-dsci/rotation-tracker" }
+market-getdata:       { title: market-getdata,         visibility: public,  url: "https://github.com/nmp-dsci/market-getdata" }
+value-invest-agent:   { title: value-invest-agent,     visibility: public,  url: "https://github.com/nmp-dsci/value-invest-agent" }
+floor-plan-reviewer:  { title: Floor-plan reviewer,    visibility: public,  url: "https://github.com/nmp-dsci/floor-plan-reviewer" }
+databricks-propertyiq: { title: databricks-propertyiq, visibility: public,  url: "https://github.com/nmp-dsci/databricks-propertyiq" }
+rlhfbook-deepdive:    { title: rlhfbook-deepdive,      visibility: public,  url: "https://github.com/nmp-dsci/rlhfbook-deepdive" }
+nmp-dsci.github.io:   { title: this site,              visibility: public,  url: "https://github.com/nmp-dsci/nmp-dsci.github.io" }

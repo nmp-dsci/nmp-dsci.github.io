@@ -1,0 +1,121 @@
+---
+layout: default
+---
+{%- comment -%}
+  An article: one result, read in under a minute from its headline, the short
+  version and the first figure (AGENTS.md, presentation mode). The body is the
+  slides — an assertion heading, the figure that is its evidence, one insight
+  line. Everything around the body is generated from front matter, so the
+  evidence table can never disagree with the numbers the lint checked:
+
+    hero      page.media.hero, through media.html (placeholder → fallback → nothing)
+    short     page.tldr: three question-and-answer pairs
+    shows     page.capabilities (ids in _data/capabilities.yml) and page.shows
+    evidence  page.numbers: value, denominator, source path, caveat
+    caveats   page.caveats
+    next      the next article in the track, then the first of the next track
+{%- endcomment -%}
+{%- assign tr = site.data.tracks | where: "id", page.track | first -%}
+{%- assign words = content | strip_html | number_of_words -%}
+{%- assign mins = words | divided_by: 220 | plus: 1 -%}
+{%- assign h = page.media.hero -%}
+
+<article class="art" data-track="{{ page.track }}">
+  {%- if h %}
+  <div class="art-hero">
+    {%- include media.html kind=h.kind src=h.src poster=h.poster webm=h.webm ratio=h.ratio alt=h.alt
+        status=h.status brief=h.brief spec=h.spec fallback=h.fallback fallback_alt=h.fallback_alt
+        label=h.label fallback_label=h.fallback_label source=h.source bare=true eager=true fit=h.fit -%}
+  </div>
+  {%- endif %}
+
+  <header class="art-head">
+    <p class="crumb"><a href="{{ '/articles/' | relative_url }}">Articles</a> / <a href="{{ '/articles/' | relative_url }}#{{ page.track }}">{{ tr.label }}</a></p>
+    <p class="art-eyebrow">
+      <b>{{ tr.label }}</b>
+      {%- for slug in page.projects %}{% assign pj = site.projects | where: "slug", slug | first %}{% if pj %}<span>{{ pj.title }}</span>{% endif %}{% endfor %}
+      <span>{{ mins }} min read</span>
+    </p>
+    <h1>{{ page.title }}</h1>
+    <p class="dek">{{ page.dek }}</p>
+    <p class="art-meta">
+      <span>{{ page.date | date: "%-d %b %Y" }}{% if page.updated and page.updated != page.date %} · updated {{ page.updated | date: "%-d %b %Y" }}{% endif %}</span>
+      <span>draws on
+      {%- for rid in page.repos %}{% assign rp = site.data.repos[rid] %}
+        {% if rp.url %}<a href="{{ rp.url }}" target="_blank" rel="noopener">{{ rid }} ↗</a>{% else %}<span class="priv" title="a private repo: summarised here, never linked">{{ rid }} · private</span>{% endif %}{% unless forloop.last %},{% endunless %}
+      {%- endfor %}</span>
+    </p>
+  </header>
+
+  <div class="art-lead">
+    <section class="art-tldr" aria-labelledby="tldr-h">
+      <h2 id="tldr-h">The short version</h2>
+      <ul>
+        {%- for t in page.tldr %}
+        <li><b>{{ t.q }}</b> {{ t.a }}</li>
+        {%- endfor %}
+      </ul>
+    </section>
+    <aside class="art-shows" aria-labelledby="shows-h">
+      <h2 id="shows-h">What this shows I can do</h2>
+      <p>{{ page.shows }}</p>
+      <ul>
+        {%- for c in page.capabilities %}{% assign cap = site.data.capabilities[c] %}
+        <li><span class="cap">{{ c }}</span>{{ cap.name }}</li>
+        {%- endfor %}
+      </ul>
+    </aside>
+  </div>
+
+  <div class="art-body prose">
+    {{ content }}
+  </div>
+
+  <section class="art-evidence" aria-labelledby="ev-h">
+    <h2 id="ev-h">Every number on this page, with its file</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Number</th><th>Out of</th><th>Source</th><th>Caveat</th></tr></thead>
+        <tbody>
+          {%- for n in page.numbers %}
+          <tr><td class="num">{{ n.value }}</td><td class="num">{{ n.n | default: "—" }}</td><td class="src"><code>{{ n.source }}</code></td><td>{{ n.caveat | default: "—" }}</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- if page.caveats and page.caveats != empty %}
+    <div class="art-caveats">
+      <h3>Caveats, kept next to the numbers</h3>
+      <ul>{% for c in page.caveats %}<li>{{ c | markdownify | remove: "<p>" | remove: "</p>" | strip }}</li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+    <p class="art-private">A path that starts with a private repo's name points at a file the author can show on request; this page summarises it rather than linking it.</p>
+  </section>
+
+  {%- comment -%} next: the next article in this track, else the first article of the next track {%- endcomment -%}
+  {%- assign same = site.articles | where: "track", page.track | sort: "order" -%}
+  {%- assign nexta = nil -%}{%- assign seen = false -%}
+  {%- for a in same -%}{%- if seen and nexta == nil -%}{%- assign nexta = a -%}{%- endif -%}{%- if a.url == page.url -%}{%- assign seen = true -%}{%- endif -%}{%- endfor -%}
+  {%- if nexta == nil -%}
+    {%- assign tseen = false -%}{%- assign tnext = nil -%}
+    {%- for t in site.data.tracks -%}{%- if tseen and tnext == nil -%}{%- assign cand = site.articles | where: "track", t.id | sort: "order" | first -%}{%- if cand -%}{%- assign tnext = cand -%}{%- endif -%}{%- endif -%}{%- if t.id == page.track -%}{%- assign tseen = true -%}{%- endif -%}{%- endfor -%}
+    {%- if tnext == nil -%}{%- assign tnext = site.articles | where: "track", site.data.tracks[0].id | sort: "order" | first -%}{%- endif -%}
+    {%- assign nexta = tnext -%}
+  {%- endif %}
+  <nav class="art-foot" aria-label="Keep reading">
+    {%- if nexta and nexta.url != page.url %}
+    {%- assign ntr = site.data.tracks | where: "id", nexta.track | first %}
+    <a class="art-next" href="{{ nexta.url | relative_url }}">
+      <small>Next{% if nexta.track == page.track %} in {{ ntr.label }}{% else %} · {{ ntr.label }}{% endif %}</small>
+      <b>{{ nexta.title }}</b>
+    </a>
+    {%- endif %}
+    {%- if page.projects and page.projects != empty %}
+    <div class="art-hubs">
+      <small>The system behind it</small>
+      {%- for slug in page.projects %}{% assign pj = site.projects | where: "slug", slug | first %}{% if pj %}
+      <a href="{{ pj.url | relative_url }}">{{ pj.title }} · case study →</a>{% endif %}{% endfor %}
+    </div>
+    {%- endif %}
+  </nav>
+</article>

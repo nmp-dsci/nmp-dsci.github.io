@@ -1,0 +1,25 @@
+{%- comment -%}
+  One article as a card, for the home row and the index. The cover is the
+  article's own evidence: its card chart when it names one, its hero image when
+  that is ready, otherwise its first number with what it is out of — never a
+  placeholder (D3). `nochart=true` skips the chart where the same chart is
+  already on the page (the home bento, the index's feature block).
+{%- endcomment -%}
+{%- assign a = include.a -%}
+{%- assign a_tr = site.data.tracks | where: "id", a.track | first -%}
+{%- assign a_h = a.media.hero -%}
+{%- assign a_n = a.numbers | first -%}
+<a class="acard" href="{{ a.url | relative_url }}">
+  {%- if a.card.chart and include.nochart != true %}
+  <div class="ac-cover">{% include {{ a.card.chart }} %}</div>
+  {%- elsif a_h and a_h.status != "placeholder" and a_h.kind == "image" %}
+  {%- include media.html kind="image" src=a_h.src alt=a_h.alt ratio="16:9" bare=true -%}
+  {%- elsif a_h and a_h.poster and a_h.status != "placeholder" %}
+  {%- include media.html kind="image" src=a_h.poster alt=a_h.alt ratio="16:9" bare=true -%}
+  {%- else %}
+  <div class="ac-cover"><span class="ac-num">{{ a.card.stat | default: a_n.value }}<small>{{ a.card.stat_label | default: a_n.n }}</small></span></div>
+  {%- endif %}
+  <p class="ac-meta">{{ a_tr.short }}{% for slug in a.projects limit:1 %}{% assign pj = site.projects | where: "slug", slug | first %}{% if pj %} · {{ pj.title }}{% endif %}{% endfor %}</p>
+  <h3>{{ a.title }}</h3>
+  {%- if include.dek %}<p>{{ a.dek | truncatewords: 26 }}</p>{% endif %}
+</a>

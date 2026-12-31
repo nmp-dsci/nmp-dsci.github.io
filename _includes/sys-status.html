@@ -1,0 +1,12 @@
+{%- comment -%}
+  One word for where a system stands, used wherever a system is listed. `live`
+  in front matter means deployed to AWS; `paused` holds the date App Runner was
+  paused to save cost (nmp-central-ai/.lavish/s05_aws-pause-plan.html), so a
+  deployed-but-paused system never reads "live". A bench system is scored, not
+  served.
+{%- endcomment -%}
+{%- assign sp = include.p -%}
+{%- if sp.production.live and sp.production.paused -%}paused
+{%- elsif sp.production.live -%}live
+{%- elsif sp.production.bench -%}bench
+{%- endif -%}

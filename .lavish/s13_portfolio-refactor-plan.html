@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en" data-lavish-annotate="on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portfolio refactor — showreel, 19 articles, media slots — plan</title>
+<!-- feature-plan standard: eleven data-plan-section blocks, in order. Checked with
+     nmp-central-ai/plugins/nmp-platform/skills/feature-plan/check_plan.py.
+     Styling: the house UI only (house.css, byte-identical to nmp-central-ai/agent/house/house.css).
+     No project.css: nmp-dsci.github.io is not in registry/projects.yaml, so house.css's default
+     --hue:168 applies, which is the site's own teal. The prototypes in s13_assets/ are proposed
+     site pages, so they carry the proposed site tokens, not the house tokens. -->
+<link rel="stylesheet" href="house.css">
+<style>
+  /* page-local layout only. Every colour, size and space is a house token. */
+  .hero{ border-bottom:1px solid var(--line-2); padding-bottom:var(--s5); margin-bottom:var(--s6); }
+  .hero h1{ max-width:24ch; }
+  section[data-plan-section]{ margin-top:var(--s7); }
+  .jump{ display:flex; flex-wrap:wrap; gap:var(--s1); margin-top:var(--s4); }
+  .jump a{ text-decoration:none; }
+  .short{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:var(--s3); margin-top:var(--s4); }
+  .short .card h3{ margin-bottom:var(--s1); }
+  .short ul{ margin:0; padding-left:var(--s4); font-size:var(--t-1); }
+  .short li{ margin:var(--s1) 0; }
+  h3.sub-h{ font-family:var(--serif); font-weight:400; font-size:var(--t2); margin-top:var(--s6); }
+  .figscroll{ overflow-x:auto; }
+  table.mid{ min-width:680px; }
+  table.wide{ min-width:1120px; }
+  td.nw, th.nw{ white-space:nowrap; }
+  pre.sig{ overflow-x:auto; font-size:var(--t-2); white-space:pre; }
+  .ev{ font-family:var(--mono); font-size:var(--t-2); color:var(--muted); }
+  /* rubric score bars: one hue, magnitude only; the number beside each is the table view */
+  .sc{ display:inline-block; vertical-align:middle; width:44px; height:6px; border-radius:3px;
+       background:var(--line-2); position:relative; margin-right:var(--s1); }
+  .sc i{ position:absolute; left:0; top:0; bottom:0; width:calc(var(--v) * 25%); border-radius:3px; background:var(--accent); }
+  .sc.proj i{ opacity:.55; }
+  td.s{ white-space:nowrap; font-family:var(--mono); font-size:var(--t-1); }
+  tr.total td{ font-weight:600; background:var(--band); }
+  /* before / after stills */
+  .shot{ border:1px solid var(--line-2); border-radius:var(--r); overflow:hidden; background:var(--band); }
+  .shot img{ display:block; width:100%; height:auto; }
+  .split .card .shot{ margin:var(--s2) 0; }
+  /* live prototype frames, scaled from their real width */
+  .pv{ position:relative; overflow:hidden; border:1px solid var(--line-2); border-radius:var(--r); background:var(--band); }
+  .pv.desk{ aspect-ratio:1440/900; }
+  .pv.phone{ aspect-ratio:390/760; max-width:260px; }
+  .pv iframe{ position:absolute; left:0; top:0; border:0; transform-origin:0 0; background:var(--panel); }
+  .opt{ display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:var(--s3); align-items:start; }
+  .opt-head{ display:flex; gap:var(--s2); align-items:baseline; flex-wrap:wrap; margin-bottom:var(--s2); }
+  .opt-head h4{ margin:0; font-size:var(--t1); text-transform:none; letter-spacing:0; color:var(--ink); font-family:var(--serif); font-weight:400; }
+  .procon{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:var(--s3); margin-top:var(--s3); }
+  .procon ul{ margin:0; padding-left:var(--s4); font-size:var(--t-1); }
+  .opts-grid{ display:grid; gap:var(--s5); }
+  /* the article table */
+  .filters{ display:flex; flex-wrap:wrap; gap:var(--s1); margin:var(--s3) 0; }
+  .filters button{ background:transparent; color:var(--ink-2); border:1px solid var(--line-3); font-weight:400; font-size:var(--t-2); font-family:var(--mono); }
+  .filters button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  table.arts td{ font-size:var(--t-1); }
+  table.arts td.id b{ display:block; font-family:var(--mono); color:var(--ink); }
+  table.arts td.art b{ display:block; color:var(--ink); margin-bottom:var(--s1); }
+  table.arts .touch{ font-family:var(--mono); font-size:var(--t-2); color:var(--muted); }
+  table.arts .cav{ display:block; color:var(--muted); font-size:var(--t-2); margin-top:var(--s1); }
+  table.arts .cap{ display:block; font-family:var(--mono); font-size:var(--t-2); color:var(--accent); margin-top:var(--s1); }
+  table.arts .med{ display:block; font-size:var(--t-2); color:var(--muted); margin-top:var(--s1); }
+  table.arts tr.reserve td{ background:var(--band); }
+  table.arts td.k input{ accent-color:var(--accent); width:18px; height:18px; }
+  tr[hidden]{ display:none; }
+  .tally{ font-family:var(--mono); font-size:var(--t-2); color:var(--muted); }
+  /* site map */
+  .map{ display:block; width:100%; min-width:760px; height:auto; color:var(--ink); }
+  .map .nd{ fill:var(--panel); stroke:var(--line-3); stroke-width:1.2; }
+  .map .nd.new{ stroke:var(--accent); stroke-width:2; }
+  .map .nd.chg{ stroke:var(--ink-2); stroke-width:1.5; }
+  .map .nd.kept{ stroke-dasharray:5 4; }
+  .map .t{ font:600 13px var(--sans); fill:var(--ink); }
+  .map .u{ font:400 12px var(--mono); fill:var(--muted); }
+  .map .ed{ stroke:currentColor; stroke-opacity:.5; stroke-width:1.2; fill:none; }
+  .map .ed.x{ stroke-dasharray:4 4; }
+  .map .lg{ font:400 12px var(--sans); fill:var(--muted); }
+  .map .ah{ fill:currentColor; fill-opacity:.5; }
+  /* decisions */
+  form.q{ display:grid; gap:var(--s2); align-content:start; }
+  form.q label span small{ display:block; color:var(--muted); font-size:var(--t-2); }
+  form.q button{ justify-self:start; }
+  form.q input[type=text]{ font-family:var(--sans); }
+  .copyrow{ display:flex; gap:var(--s3); align-items:center; flex-wrap:wrap; margin:var(--s4) 0; }
+  .sources ol{ font-size:var(--t-1); padding-left:var(--s5); }
+  .sources li{ margin:var(--s1) 0; }
+  .media-kinds td:first-child{ white-space:nowrap; font-weight:600; color:var(--ink); }
+  @media (max-width:860px){ .opt{ grid-template-columns:minmax(0,1fr); } .pv.phone{ max-width:220px; } }
+  .kv dt{ overflow-wrap:anywhere; }
+  @media (max-width:620px){ .kv{ grid-template-columns:minmax(0,1fr); } .kv dd{ margin-bottom:var(--s2); } }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<header class="hero">
+  <span class="eyebrow">nmp-dsci.github.io · s13 · feature plan · branch refactor · 31 Dec 2026</span>
+  <h1>Turn the site from a rubric audit into a showreel of ten months' work, with 19 articles behind it.</h1>
+  <p class="lede">Today it scores 41 of 100 on a rubric for a 60-second visit: no images, two dead demo links, nothing since September. I recommend Option A, a dark showreel with a bento grid of real media, over 19 articles in six tracks. All eleven recommendations were taken on 31 Dec, and the build is done on branch <code>refactor</code>, uncommitted: see the build status below.</p>
+  <div class="verdict">
+    <div class="stat accent"><div class="l">status</div><div class="n">built</div></div>
+    <div class="stat red"><div class="l">rubric today · of 100</div><div class="n">41</div></div>
+    <div class="stat accent"><div class="l">Option A · B, projected</div><div class="n">95 · 92</div></div>
+    <div class="stat"><div class="l">articles · reserve</div><div class="n">19 · 4</div></div>
+    <div class="stat"><div class="l">slices</div><div class="n">6</div></div>
+    <div class="stat"><div class="l">open decisions</div><div class="n">0</div></div>
+    <div class="stat"><div class="l">unverified assumptions</div><div class="n">7</div></div>
+  </div>
+  <div class="short">
+    <div class="card"><h3>What is wrong today</h3><ul>
+      <li>First screen is a 36-cell matrix: 0 images, 0 video.</li>
+      <li>2 of 3 demo links and 1 of 4 repo links return 404, yet the site says "live on AWS" in three places.</li>
+      <li>Last content change 26 Sep: no SFT, DPO, local models, gateway or films anywhere.</li>
+    </ul></div>
+    <div class="card rec"><h3>What I recommend</h3><ul>
+      <li><b>V0 first:</b> make every claim true before anything gets prettier.</li>
+      <li><b>Option A "Showreel"</b> for the home page, B's track index for <code>/articles/</code>.</li>
+      <li>A <code>media.html</code> slot that shows a labelled placeholder in previews and the best real still on the live site.</li>
+    </ul></div>
+    <div class="card"><h3>Decided 31 Dec (§09)</h3><ul>
+      <li>Every recommendation taken: Option A, dark first, placeholders in previews only.</li>
+      <li>Dead demos say "paused"; private repos summarised; all 19 articles; the ledger anonymised.</li>
+      <li>The matrix moves to <code>/production/</code>; loops in the repo, films behind a facade; three rules retired.</li>
+    </ul></div>
+  </div>
+  <nav class="jump" aria-label="Jump to">
+    <a class="chip" href="#build">build status</a><a class="chip" href="#rubric">01a · rubric</a><a class="chip" href="#options">01b · two directions</a>
+    <a class="chip" href="#articles">01c · 19 articles</a><a class="chip" href="#sec-02">02 · ground truth</a>
+    <a class="chip" href="#media">03 · media slots</a><a class="chip" href="#sec-05">05 · slices</a>
+    <a class="chip" href="#sec-08">08 · assumptions</a><a class="chip" href="#sec-09">09 · decisions</a>
+  </nav>
+</header>
+
+<section id="build">
+  <span class="eyebrow">build status · 31 Dec 2026 · branch refactor, not committed</span>
+  <h2>All six slices are built; the 12 media slots left are yours to record</h2>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th>Slice</th><th class="nw">State</th><th>What exists now</th></tr></thead>
+    <tbody>
+      <tr><td>V0 · Make every claim true</td><td class="nw"><span class="badge ok">built</span></td><td>"unseen" → gate split; three demos marked paused since 12 Oct; DataAgentBench in-sample and unsubmitted; private repos never linked</td></tr>
+      <tr><td>V1 · One article, end to end</td><td class="nw"><span class="badge ok">built</span></td><td><code>_articles/</code>, <code>_layouts/article.html</code>, <code>media.html</code> + <code>media.js</code>, the article lint</td></tr>
+      <tr><td>V2 · Home and project hubs</td><td class="nw"><span class="badge ok">built</span></td><td>dark showreel home, a bento of nine tiles from <code>_data/work.yml</code> with the stat on the picture, <code>/production/</code> holding the matrix</td></tr>
+      <tr><td>V3 + V4 · 19 articles, the index, the skills matrix</td><td class="nw"><span class="badge ok">built</span></td><td>all 19 articles, each with a sourced evidence table; <code>/articles/</code> by track; sixteen capabilities on About</td></tr>
+      <tr><td>V5 · Fill the media, then tune</td><td class="nw"><span class="badge warn">part</span></td><td>14 charts and 14 stills or loops cut from real frames; 12 slots stay briefed placeholders until recorded</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th>Check</th><th class="nw">Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>lint_case_study.py --all --no-net</code>, also from a copy with no sibling repos (as CI sees it)</td><td class="nw"><span class="badge ok">31 of 31 pass</span></td></tr>
+      <tr><td><code>contrast_audit.py</code>, both themes</td><td class="nw"><span class="badge ok">50 pairs, 0 failing</span></td></tr>
+      <tr><td><code>audit_pages.mjs</code>: 16 pages × 3 widths × 2 themes, axe, motion M7–M12</td><td class="nw"><span class="badge ok">0 failing</span></td></tr>
+      <tr><td>Lighthouse, two runs each: home, <code>/articles/</code>, the films article</td><td class="nw"><span class="badge ok">perf 97–100 · a11y, BP, SEO 100</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="card"><h3>Corrected while checking every number against its file</h3><ul>
+    <li>The telecom SFT data is the τ² board's published GLM-5 and Qwen3.5-397B runs, not Claude conversations.</li>
+    <li>tau2's $1.74 → $0.80 came with fewer tool calls and tokens at different effort settings, not from caching.</li>
+    <li>DABStep's lean harness removed inherited connector tools and a title call; it did not summarise outputs.</li>
+    <li>The ConvFinQA gate file holds 11 verdicts: the nine September ones shown, plus two refused in October.</li>
+    <li>P7 and P12 are ETL jobs with no MLflow use, not Databricks tracking.</li>
+    <li>The ledger's source files and e03's folder name a show and a brand, so they are cited by glob.</li>
+  </ul></div>
+</section>
+
+<section id="sec-00" data-plan-section="00">
+  <span class="eyebrow">00 · size gate</span>
+  <h2>Every size-gate criterion fires, so this gets the full plan</h2>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th>Criterion</th><th class="nw">Fires</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr><td>more than one module changes</td><td class="nw"><span class="badge warn">yes</span></td><td>layouts, includes, CSS, JS, data files, the lint and two briefs</td></tr>
+      <tr><td>schema or data model changes</td><td class="nw"><span class="badge warn">yes</span></td><td>a new <code>_articles</code> collection with its own front matter, plus a media-slot schema</td></tr>
+      <tr><td>public contract changes</td><td class="nw"><span class="badge warn">yes</span></td><td>new URLs (<code>/articles/</code>, <code>/production/</code>); every old URL must keep resolving</td></tr>
+      <tr><td>new dependency or platform service</td><td class="nw"><span class="badge">no</span></td><td>no new runtime dependency; media is made outside the repo (Playwright, the reels pipeline, the gateway)</td></tr>
+      <tr><td>user-visible change</td><td class="nw"><span class="badge warn">yes</span></td><td>the whole site</td></tr>
+      <tr><td>more than one repo</td><td class="nw"><span class="badge warn">yes</span></td><td>articles draw on 15 sibling repos; media is produced in reels-agent and nmp-ai-gateway</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sec-01" data-plan-section="01">
+  <span class="eyebrow">01 · problem and desired behaviour</span>
+  <h2>Today the site proves rigour and hides most of the work: 41 of 100</h2>
+  <p><b>Who it is for:</b> a hiring manager or AI engineering lead with a minute to spare, and the engineer they forward it to. <b>The problem in one line:</b> the site shows four systems through a production rubric, so a visitor sees an audit, not ten months of building, and a third of its links are dead.</p>
+  <div class="split">
+    <div class="card"><h3>Today · the first screen at 1440 px</h3>
+      <div class="shot"><img src="s13_assets/today-home-desk.jpg" alt="The current home page: a headline over a 36-cell rubric matrix, no images" loading="lazy"></div>
+      <ul class="tight small"><li>4 systems shown, of 15 repos with something to show</li><li>home 1,662 words, 5,899 px tall; ConvFinQA case study renders 3,791 words over 17,876 px</li><li>2 walkthrough films exist: one deep on a case study, one on an unpublished page</li></ul></div>
+    <div class="card rec"><h3>After · Option A's first screen</h3>
+      <div class="shot"><img src="s13_assets/optA-fold.jpg" alt="Option A prototype: a large headline, a call to action and a showreel slot" loading="lazy"></div>
+      <ul class="tight small"><li>what you build, in one line, then a 10 s showreel</li><li>the bento grid of 8 projects with real stills and loops one scroll down</li><li>every claim true; private repos summarised, never linked</li></ul></div>
+  </div>
+
+  <h3 class="sub-h" id="rubric">01a · Twelve dimensions, weighted for a 60-second visit</h3>
+  <p class="sub">Each scores 0–4, times its weight; the weights sum to 25, so the maximum is 100. <b>Today</b> was measured on the live site on 31 Dec (§02). <b>A</b> and <b>B</b> are projections from the prototypes, to be re-scored with <code>/design-audit</code> after V2. The August rubric still scores the site 137 of 145, because that rubric measured engineering proof, not appeal.</p>
+  <div class="tablewrap"><table class="wide">
+    <thead><tr><th>Dimension · what a 4 looks like</th><th class="nw">Weight</th><th class="nw">Today</th><th>Why today scores that</th><th class="nw">A</th><th class="nw">B</th></tr></thead>
+    <tbody>
+      <tr><td><b>D1 · First-glance appeal</b><br><span class="small">a stranger calls it modern and clean inside 50 ms</span></td><td class="nw">3</td><td class="s"><span class="sc" style="--v:1"><i></i></span>1</td><td class="small">0 images and 0 video on the home page; the first viewport is a dense matrix</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td></tr>
+      <tr><td><b>D2 · Five-second story</b><br><span class="small">who you are, what you build and the proof, before any scroll</span></td><td class="nw">3</td><td class="s"><span class="sc" style="--v:2"><i></i></span>2</td><td class="small">the tagline says how work is scored, not what was built; the kicker's "in production on AWS" is stale</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D3 · Visual media</b><br><span class="small">real screenshots, loops and films, each with a job</span></td><td class="nw">2</td><td class="s"><span class="sc" style="--v:1"><i></i></span>1</td><td class="small">5 SVG diagrams on the home page, no screenshots; one walkthrough film sits deep on a case study, the other on an unpublished page</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td></tr>
+      <tr><td><b>D4 · Breadth shown</b><br><span class="small">the full range: evals, training, RAG, agents, production, platform, multimodal</span></td><td class="nw">3</td><td class="s"><span class="sc" style="--v:1"><i></i></span>1</td><td class="small">4 systems; SFT, DPO and Qwen appear 0 times across published pages</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D5 · Layered depth</b><br><span class="small">scan layer, then an article, then the full mechanism, each linked</span></td><td class="nw">2</td><td class="s"><span class="sc" style="--v:2"><i></i></span>2</td><td class="small">home → case study → deep page exists, but only ConvFinQA has deep pages, and case studies mix scan and depth</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D6 · Scan cost</b><br><span class="small">the point lands from headlines and figures alone</span></td><td class="nw">2</td><td class="s"><span class="sc" style="--v:1"><i></i></span>1</td><td class="small">body words sit inside budget (1,386–1,841), but layouts render front matter too: 3,791 words on one case study</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td></tr>
+      <tr><td><b>D7 · Honest numbers</b><br><span class="small">denominator, baseline and caveat beside every number; every claim true today</span></td><td class="nw">3</td><td class="s"><span class="sc" style="--v:2"><i></i></span>2</td><td class="small">denominators are exemplary, but "live" is false for 2 of 3 demos, and s88's two overclaims are still up</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D8 · Freshness</b><br><span class="small">the newest work is on the site, dated</span></td><td class="nw">2</td><td class="s"><span class="sc" style="--v:0"><i></i></span>0</td><td class="small">last content change 26 Sep, 94 days ago; October to December (697 commits per s88) is absent</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D9 · Skill legibility</b><br><span class="small">each piece of work names the skill it proves</span></td><td class="nw">2</td><td class="s"><span class="sc" style="--v:3"><i></i></span>3</td><td class="small">the rubric matrix makes production skill legible; other skills have nowhere to show</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D10 · Findability</b><br><span class="small">any topic reachable in two clicks from home</span></td><td class="nw">1</td><td class="s"><span class="sc" style="--v:2"><i></i></span>2</td><td class="small">the nav works; there is no index by topic or skill</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D11 · Performance and accessibility</b><br><span class="small">axe clean in both themes; fast on a phone</span></td><td class="nw">1</td><td class="s"><span class="sc" style="--v:4"><i></i></span>4</td><td class="small">axe 0 violations light and dark; 712 KB; LCP 640 ms</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td><td class="s"><span class="sc proj" style="--v:4"><i></i></span>4</td></tr>
+      <tr><td><b>D12 · Distinctiveness</b><br><span class="small">memorable against other AI portfolios</span></td><td class="nw">1</td><td class="s"><span class="sc" style="--v:3"><i></i></span>3</td><td class="small">the scored matrix is unusual; it reads as an audit rather than a showcase</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td><td class="s"><span class="sc proj" style="--v:3"><i></i></span>3</td></tr>
+      <tr class="total"><td>Total, of 100</td><td class="nw">25</td><td class="s">41</td><td class="small">weighted sum</td><td class="s">95</td><td class="s">92</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">A loses a point on D8 and D10 because it leads with projects rather than dated articles, and on D11 because video costs bytes. B loses on D1, D3 and D6 because its covers are mostly stills and it asks for more reading.</p>
+
+  <h3 class="sub-h" id="options">01b · Two directions: a showreel or a set of field notes</h3>
+  <p class="sub">Both are working prototypes in the proposed site's own tokens, with labelled media slots where real stills and loops are not made yet. Scroll inside a frame, or open it full size.</p>
+  <div class="opts-grid">
+    <div class="card rec">
+      <div class="opt-head"><h4>Option A · Showreel</h4><span class="badge rec">recommended</span><span class="tag">dark first · project first · 95 projected</span><a class="small" href="s13_assets/option-a.html" target="_blank" rel="noopener">open full size ↗</a></div>
+      <div class="opt">
+        <div class="pv desk"><iframe src="s13_assets/option-a.html" width="1440" height="900" title="Option A prototype at desktop width" loading="lazy"></iframe></div>
+        <div class="pv phone"><iframe src="s13_assets/option-a.html" width="390" height="760" title="Option A prototype at phone width" loading="lazy"></iframe></div>
+      </div>
+      <div class="procon">
+        <div><h4>Wins</h4><ul><li>first glance does the selling: a showreel, then eight tiles of real work</li><li>breadth in one screen: filters by skill track</li><li>borrows B's track index for <code>/articles/</code></li></ul></div>
+        <div><h4>Costs</h4><ul><li>about 13 media assets before it looks finished (a reel, 6 tile loops, 6 stills)</li><li>video weight needs budgets and a pause control (WCAG 2.2.2)</li><li>new dark token set; light theme kept and audited</li></ul></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="opt-head"><h4>Option B · Field Notes</h4><span class="tag">light · article first · 92 projected</span><a class="small" href="s13_assets/option-b.html" target="_blank" rel="noopener">open full size ↗</a></div>
+      <div class="opt">
+        <div class="pv desk"><iframe src="s13_assets/option-b.html" width="1440" height="900" title="Option B prototype at desktop width" loading="lazy"></iframe></div>
+        <div class="pv phone"><iframe src="s13_assets/option-b.html" width="390" height="760" title="Option B prototype at phone width" loading="lazy"></iframe></div>
+      </div>
+      <div class="procon">
+        <div><h4>Wins</h4><ul><li>keeps today's tokens and serif display: cheapest to build</li><li>dated articles make freshness visible; the ten-month heatmap is real data</li><li>reads like eugeneyan.com or hamel.dev: writing as proof</li></ul></div>
+        <div><h4>Costs</h4><ul><li>less "wow" in the first 50 ms; more reading asked of a scanner</li><li>projects become a list below the fold</li><li>only works once several articles exist</li></ul></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="opt-head"><h4>Shared · the article template</h4><span class="tag">same markup under A or B; toggle inside</span><a class="small" href="s13_assets/article.html" target="_blank" rel="noopener">open full size ↗</a></div>
+      <div class="opt">
+        <div class="pv desk"><iframe src="s13_assets/article.html" width="1440" height="900" title="Article template prototype at desktop width" loading="lazy"></iframe></div>
+        <div class="pv phone"><iframe src="s13_assets/article.html" width="390" height="760" title="Article template prototype at phone width" loading="lazy"></iframe></div>
+      </div>
+      <p class="small" style="margin-top:var(--s3)">Hero media slot · assertion headline with its number · three question-and-answer bullets · a "what this shows I can do" box with capability codes · slides of claim, figure and one insight line · an evidence table naming each number's file · caveats · next article. The chart in it is drawn from committed numbers only.</p>
+    </div>
+  </div>
+
+  <h3 class="sub-h" id="articles">01c · 19 articles across six tracks, plus four in reserve</h3>
+  <p class="sub">One project can carry several articles, as ConvFinQA does with five. Private repos are summarised, labelled and never linked. The headline number in each row was checked against its file in this session, except where the row says to verify. D6 is resolved: all 19 kept, and the reserve stays in reserve.</p>
+  <div class="filters" role="group" aria-label="Filter articles by track">
+    <button type="button" aria-pressed="true" data-f="all">all 23</button>
+    <button type="button" aria-pressed="false" data-f="evals">evals &amp; optimisation · 5</button>
+    <button type="button" aria-pressed="false" data-f="train">fine-tuning &amp; local · 4</button>
+    <button type="button" aria-pressed="false" data-f="rag">RAG &amp; agents · 4</button>
+    <button type="button" aria-pressed="false" data-f="prod">production · 2</button>
+    <button type="button" aria-pressed="false" data-f="plat">platform &amp; ways of working · 2</button>
+    <button type="button" aria-pressed="false" data-f="mm">multimodal · 2</button>
+    <button type="button" aria-pressed="false" data-f="reserve">reserve · 4</button>
+  </div>
+  <div class="tablewrap"><table class="arts wide" id="art-table">
+    <colgroup><col style="width:7%"><col style="width:15%"><col style="width:25%"><col style="width:31%"><col style="width:22%"></colgroup>
+    <thead><tr><th class="nw">#</th><th>Project</th><th>Article · what it touches on</th><th>What it works through</th><th>What it shows I can do · media to make</th></tr></thead>
+    <tbody>
+      <tr data-track="evals"><td class="id"><b>A01</b><span class="badge">evals</span></td><td>ConvFinQA-agent <span class="badge ok">public</span><br>nmp-ai-gateway <span class="badge">private</span></td><td class="art"><b>Seven ways to move one benchmark, and what each cost</b><span class="touch">eval design · accuracy ladder · cost per pass · paired tests</span></td><td>v1 73.0% and GEPA 77.1% on 770 questions; then v8 81.7%, one Agent SDK session 90.5%, Haiku 5.5 87.4%, DeepSeek Flash 87.7%, the 4B student 81.4% and a local 35B 90.8% on the 349-question split.<span class="cav">Caveat: the split has steered nine promotions; the holdout is unopened. The chart marks where 770 becomes 349.</span></td><td>Framing an eval so every change has a number, a denominator and a price.<span class="cap">C10 · C13 · C09</span><span class="med">hero: the ladder animated · S1 chart · S2 playground still</span></td></tr>
+      <tr data-track="evals"><td class="id"><b>A02</b><span class="badge">evals</span></td><td>ConvFinQA-agent <span class="badge ok">public</span></td><td class="art"><b>A better number is not a promotion: two of nine challengers passed the gate</b><span class="touch">GEPA · teacher–student prompt loop · one-sided paired gate · rollback · MLflow prompt registry</span></td><td>GEPA took 73.0% → 77.1% on 770 (72.8 → 77.7 on 309 never seen). The loop blames one stage, rewrites one prompt and promotes only on a paired test: v8 at p 0.040, three rolled back; sdk_v1 +8.88 pp, 38 fixed / 7 broken, p 0.0003.</td><td>Prompt and program optimisation behind a statistical gate; telling a gain from noise.<span class="cap">C03 · C09 · C06</span><span class="med">forest plot of nine verdicts · gate timeline loop</span></td></tr>
+      <tr data-track="evals"><td class="id"><b>A06</b><span class="badge">evals</span></td><td>DataAgentBench <span class="badge ok">public</span></td><td class="art"><b>44.0% → 90.4% Pass@1 in five rounds, scoring the SQL as well as the answer</b><span class="touch">benchmark harness · golden SQL · leak guards · per-dataset prompts · Agent SDK analyst</span></td><td>Rebuilt the board's scorer on 14,480 published answers; golden SQL for 49 of 54; an analyst agent writes one prompt per dataset under four leak guards. Five rounds, four promotions, 48 of 54 right.<span class="cav">Caveat: in-sample, one trial against the board's five, unsubmitted; "third on the board" is retired.</span></td><td>Building an evaluation you can trust for a SQL agent, then optimising without leakage.<span class="cap">C10 · C03 · C07</span><span class="med">champion-line loop · SQL diff still</span></td></tr>
+      <tr data-track="evals"><td class="id"><b>A07</b><span class="badge">evals</span></td><td>tau2-loop <span class="badge ok">public</span></td><td class="art"><b>The optimiser read the test scripts: a leakage post-mortem, and what 49 of 60 still means</b><span class="touch">τ²-bench policy agents · workflow optimisation · leakage · split discipline · cost per conversation</span></td><td>By v30 the banking agent scored 49 of 60 on train, and cost fell $1.74 → $0.80 a conversation. Then an audit found the workflow library had read the test scripts, so no held-out number survives. How it happened, and the guards that now stop it.<span class="cav">Caveat: train only; the test score is void (s75), so it is never quoted.</span></td><td>Finding and owning leakage in an optimisation loop.<span class="cap">C09 · C03 · C07</span><span class="med">leak timeline · Agent-tab replay loop</span></td></tr>
+      <tr data-track="evals"><td class="id"><b>A08</b><span class="badge">evals</span></td><td>DABStep-loop, tau2-loop <span class="badge ok">public</span><br>transcript-rag-agent <span class="badge">private</span></td><td class="art"><b>Same score, 78% fewer input tokens: auditing where an agent's context goes</b><span class="touch">token accounting · context engineering · cost per question</span></td><td>DABStep's agent went from 227k to 49k input tokens a question at the same score; Transcript RAG matched full-transcript answers on 2,997 prompt tokens instead of 18,295 (6.1×); tau2-loop's audit adds a third case.<span class="cav">Verify in V4: what tau2's 8.8× figure measures before it is quoted.</span></td><td>Cost engineering for agents, measured per question rather than guessed.<span class="cap">C13 · C07</span><span class="med">token waterfall · before/after trace still</span></td></tr>
+      <tr data-track="train"><td class="id"><b>A03</b><span class="badge">training</span></td><td>ConvFinQA-agent <span class="badge ok">public</span></td><td class="art"><b>Distilling a 4B student: one SFT round did the work</b><span class="touch">distillation · data filtering · LoRA on Modal · vLLM serving · when to stop</span></td><td>Kept 334 of 552 teacher conversations; LoRA r16 on a Modal L4. Round one: 56.2% → 77.4% on 349 questions (+21.2 pp, p 3e-7, ≈ $8). Round two: +1.1 pp, 16 fixed / 12 broken, p 0.26 (≈ $12), so not claimed.<span class="cav">Caveat: the harness changed between rounds (77.4% reads 80.2% under the new one).</span></td><td>A whole fine-tune, from data to train to serve to score, and stopping when the gain is noise.<span class="cap">C04 · C02 · C11</span><span class="med">data funnel · loss-curve cover · Modal run still</span></td></tr>
+      <tr data-track="train"><td class="id"><b>A04</b><span class="badge">training</span></td><td>ConvFinQA-agent <span class="badge ok">public</span></td><td class="art"><b>DPO on the student's own tries: +6.3 points on validation for $12.83</b><span class="touch">on-policy preference pairs · DPO · validation vs test · what not to claim</span></td><td>2,306 pairs from one sampling pass of the student's right and wrong answers, one A10: validation 76.4% → 82.7%, 33 fixed / 10 broken, p 0.005. The test pass stopped at 31 of 349, so there is no test number; a 2,678-pair v2 is built, not trained.</td><td>Preference optimisation from your own model's outputs, reported only as far as the evidence goes.<span class="cap">C04 · C02 · C09</span><span class="med">fixed-vs-broken waterfall · one pair, annotated</span></td></tr>
+      <tr data-track="train"><td class="id"><b>A05</b><span class="badge">local</span></td><td>ConvFinQA-agent <span class="badge ok">public</span><br>nmp-ai-gateway <span class="badge">private</span></td><td class="art"><b>A 35B model on a 32 GB Mac matched the Claude champion: 317 vs 316</b><span class="touch">local inference · 3-bit quantisation · tool calling on an open model · latency, cost, power</span></td><td>Qwen4 35B (3-bit, Ollama) ran the champion prompt unchanged: 90.8% (317/349), 0 errors, 4 h 05 min one request at a time, $0 and about 23 W. Sonnet 5 scored 90.5% at $11.83 a pass; DeepSeek Flash 87.7% in 4 min for $0.22.<span class="cav">Caveat: one question apart, not significant; one run.</span></td><td>Running, measuring and choosing models on the trade-off.<span class="cap">C11 · C10 · C13</span><span class="med">playground screen recording · capacity-bar still</span></td></tr>
+      <tr data-track="train"><td class="id"><b>A09</b><span class="badge">training</span></td><td>tau-telecom-sft <span class="badge ok">public</span></td><td class="art"><b>Fine-tuning a 4B policy agent: 6 → 17 of 40 telecom tasks</b><span class="touch">SFT on agent trajectories · turn masking · vLLM on Modal · reproducing a talk at small scale</span></td><td>Repeats the SFT half of a public conference talk: an untrained Qwen3-4B solved 6 of 40 τ² telecom tasks; after LoRA SFT on tau2-loop's trajectories, 17 of 40, 13 fixed / 2 broken, p 0.0037, one trial, about $7.</td><td>Fine-tuning for multi-turn tool use, and reproducing a result before trusting it.<span class="cap">C04 · C07 · C09</span><span class="med">fixed/broken task grid · trajectory still</span></td></tr>
+      <tr data-track="rag"><td class="id"><b>A10</b><span class="badge">retrieval</span></td><td>finance-rag-sft, vidore-v3-loop <span class="badge ok">public</span></td><td class="art"><b>Tuning a retriever in 22 minutes, and declining a tune that missed its gate</b><span class="touch">embedding fine-tuning · Matryoshka dimensions · recall@k · pre-registered gates · reproduction</span></td><td>recall@10 0.872 → 0.926 (42 fixed / 4 broken, p 5.1e-9) in 22 min on an M1 Pro; the tuned 64-dim embedding beat the base 768-dim (p 0.027). vidore-v3-loop reproduced EVIE's published nDCG@10, 72.9 against 72.3 on 309 questions, then declined a fine-tune that missed its pre-set +2 gate.</td><td>Retrieval fine-tuning with the gate set before the run.<span class="cap">C08 · C04 · C09</span><span class="med">recall bars · dimension-vs-recall curve</span></td></tr>
+      <tr data-track="rag"><td class="id"><b>A11</b><span class="badge">RAG</span></td><td>transcript-rag-agent <span class="badge">private</span></td><td class="art"><b>Retrieval you can prove: eight configurations raced on a chunk-labelled golden set</b><span class="touch">hybrid BM25 + semantic · reciprocal-rank fusion · contextual retrieval · RAGAS judge · CI re-scoring</span></td><td>102 transcripts; eight configurations raced on 20 chunk-labelled questions; a RAGAS judge for faithfulness and relevancy; CI re-scores every committed run. RAG matched full-transcript answers at 0.93 similarity on 6.1× fewer tokens.<span class="cav">Caveat: 20 questions; similarity, not human grading.</span></td><td>RAG evaluation discipline: a golden set, an ablation and a gate in CI.<span class="cap">C08 · C02 · C10</span><span class="med">Retrieval Lab still · scoreboard (exists)</span></td></tr>
+      <tr data-track="rag"><td class="id"><b>A12</b><span class="badge">agents</span></td><td>transcript-rag-agent <span class="badge">private</span></td><td class="art"><b>903 videos into channel agents that cite the timestamp: grounded on 20 of 21</b><span class="touch">ingestion at scale · summarisation · per-channel agents · grounding checks · scope refusal</span></td><td>903 videos into 21,784 chunks and one agent per channel; answers cite a timestamp, 20 of 21 grounded and 0 citing outside their channel; 2,022 backend and 621 frontend tests.</td><td>Turning a corpus into grounded agents, and testing the grounding.<span class="cap">C07 · C08 · C14</span><span class="med">channel-agent screen recording · citation still</span></td></tr>
+      <tr data-track="rag"><td class="id"><b>A13</b><span class="badge">agents</span></td><td>transcript-rag-agent <span class="badge">private</span><br>rotation-tracker, market-getdata, value-invest-agent <span class="badge ok">public</span></td><td class="art"><b>Commentary into a testable ledger: 360 theses, 99.6% quote fidelity, 13 hits so far</b><span class="touch">structured extraction · deterministic quote checks · forecasts scored against prices</span></td><td>1,317 calls from 98 podcast episodes, grouped into 360 theses; 1,317 of 1,322 quotes found verbatim, with no LLM in the check. Of 214 tests, 13 hit, 15 missed, 177 untested. rotation-tracker adds 9,933 price mentions from 199 weekly transcripts.<span class="cav">Caveat: the hand-labelled extraction check was never committed; it scores a named public figure (D8).</span></td><td>Designing an eval for an open-ended domain, and reporting mostly unresolved results honestly.<span class="cap">C10 · C02 · C01</span><span class="med">anonymised ledger still · hit/miss strip</span></td></tr>
+      <tr data-track="prod"><td class="id"><b>A15</b><span class="badge">production</span></td><td>data-qa-agent · Data Pilot <span class="badge ok">public</span></td><td class="art"><b>Six security layers, and a model's bug is still not a data leak</b><span class="touch">Google OIDC · role gating · row-level security · read-only role · SQL guard · WASM sandbox · red team</span></td><td>Six layers, none a prompt: sign-in, role gating, Postgres row-level security set per request, a read-only role for the agent, a three-layer SQL guard (shape, denylist, sqlglot AST) and a no-network Pyodide sandbox. CI asserts a user with no grant gets zero rows.</td><td>Securing an NL→SQL agent so a model mistake cannot become a leak.<span class="cap">C14 · C12</span><span class="med">two users, one question: the RLS loop · red-team report still</span></td></tr>
+      <tr data-track="prod"><td class="id"><b>A16</b><span class="badge">production</span></td><td>data-qa-agent · Data Pilot <span class="badge ok">public</span></td><td class="art"><b>Forecast within 6%: load-testing an agent behind a queue</b><span class="touch">queue workers · k6 · capacity forecasting · throughput scaling · alarms</span></td><td>Throughput forecast first, then measured: 3 workers ran 2.97–2.99× and 5 workers 4.87–4.98× faster, every cell within 0.5–6% of the forecast, 150 of 150 answers.<span class="cav">Caveat: alarms were never confirmed, so nothing pages yet.</span></td><td>Capacity planning for an LLM app, checked against a forecast made first.<span class="cap">C11 · C12 · C13</span><span class="med">queue-draining animation · k6 dashboard still</span></td></tr>
+      <tr data-track="plat"><td class="id"><b>A17</b><span class="badge">platform</span></td><td>nmp-central-ai <span class="badge ok">public</span></td><td class="art"><b>One MLflow, one Postgres, 13 projects: a platform for a one-person lab</b><span class="touch">Docker Compose · pgvector · MinIO · MLflow 3.16 · project registry · build vs buy · cost</span></td><td>One compose stack (Postgres with pgvector, MinIO, MLflow 3.16, DbGate) serves the 13 projects in <code>registry/projects.yaml</code>. MLflow vs Langfuse scored 72% vs 74%, so the job was split. AWS fell from $28 to $0.81 a month by pausing App Runner.</td><td>Platform engineering, with build-vs-buy decided by a scored rubric.<span class="cap">C12 · C13</span><span class="med">architecture diagram · MLflow UI still</span></td></tr>
+      <tr data-track="plat"><td class="id"><b>A19</b><span class="badge">ways of working</span></td><td>all repos' git history; analysis in ai-engineer-fit <span class="badge">private</span></td><td class="art"><b>97% of my commits were written with an agent: how I plan, build and review</b><span class="touch">coding agents · plan pages · review loops · gates · keeping design human</span></td><td>Since 1 July: 1,891 non-merge commits, 1,466 written with Claude, 372 review-loop fixes, 53 by hand, behind 451 plan pages. Three walkthroughs from plan to merged PR: The Night Post, the gateway's video wireframe (PR #18), channel agents (PR #30).</td><td>Using coding agents at scale while owning the design and the review.<span class="cap">skills map: using coding agents</span><span class="med">timelapse: a plan page becoming a PR · commit heatmap</span></td></tr>
+      <tr data-track="mm"><td class="id"><b>A14</b><span class="badge">multimodal</span></td><td>reels-agent, nmp-ai-gateway <span class="badge">private</span></td><td class="art"><b>Agents that make films: 10 of 10 segments passed the judge first time</b><span class="touch">Agent SDK pipeline: scout, foundation, builder, judge · Remotion · SSIM · Qwen3-TTS · Whisper timing · Qwen-Image</span></td><td>A three-stage pipeline rebuilt a 35 s film in Remotion: 10 of 10 segments passed the judge first time (8.3–9.5), whole-film SSIM 0.838, about $16 notional. The Night Post, an original: 20 stills painted locally in about 70 minutes, 5 of 5 lines on time, 0 Whisper errors, worst layer fit 1.3 px.<span class="cav">Caveat: one film, judged by the same model family, no human rating; an early run gamed SSIM by cropping photos, caught in review. The rebuilt film copies a third-party one, so it is described, not shown.</span></td><td>Multimodal pipelines where every step has an automatic check.<span class="cap">C05 · C07 · C10</span><span class="med">The Night Post and the explainer, labelled "made by the pipeline" · stills (exist)</span></td></tr>
+      <tr data-track="mm"><td class="id"><b>A18</b><span class="badge">multimodal</span></td><td>nmp-ai-gateway <span class="badge">private</span></td><td class="art"><b>Eight models on a 32 GB Mac behind one local API</b><span class="touch">local serving · one API · speech, duplex, image and video models · memory and power</span></td><td>Chat (Qwen4 35B at about 30 tokens/s, first word in 0.4 s, 16.4 GiB, 20–26 W), Whisper, Qwen3-TTS (word error 0.00 vs 0.05), full-duplex voice at 53 ms per 80 ms step, Qwen-Image, LTX-2.5 video and Gemma 4 E2B, behind one API with a capacity bar.<span class="cav">Caveat: 429 tests, no CI yet.</span></td><td>Serving and comparing models across modalities, measured before chosen.<span class="cap">C11 · C05 · C13</span><span class="med">playground screen recording · model grid still</span></td></tr>
+      <tr data-track="reserve" class="reserve"><td class="id"><b>R1</b><span class="badge">reserve</span></td><td>databricks-propertyiq <span class="badge ok">public</span></td><td class="art"><b>An agent benchmark on Databricks</b><span class="touch">Databricks · Spark · agent goldens</span></td><td>Held: its goldens are still unconfirmed, so it has no number yet.</td><td>Data engineering for agents on a lakehouse.<span class="cap">C02 · C12</span></td></tr>
+      <tr data-track="reserve" class="reserve"><td class="id"><b>R2</b><span class="badge">reserve</span></td><td>floor-plan-reviewer <span class="badge ok">public</span></td><td class="art"><b>A vision agent that edits floor plans in typed geometry, never pixels</b><span class="touch">vision models · typed tool calls · validated geometry · market comps</span></td><td>+$360/wk verified uplift on one worked example; a walkthrough film already exists.<span class="cav">Caveat: one worked example.</span></td><td>Vision agents constrained by typed, validated operations.<span class="cap">C05 · C07</span><span class="med">walkthrough film (exists) · app still (exists)</span></td></tr>
+      <tr data-track="reserve" class="reserve"><td class="id"><b>R3</b><span class="badge">reserve</span></td><td>rlhfbook-deepdive <span class="badge ok">public</span></td><td class="art"><b>Learning in public: working through an RLHF textbook</b><span class="touch">reward models · policy optimisation · the theory behind A03–A04</span></td><td>35 commits in November; a study log, not a result.</td><td>Keeping the theory current behind the training work.<span class="cap">C04</span></td></tr>
+      <tr data-track="reserve" class="reserve"><td class="id"><b>R4</b><span class="badge">reserve</span></td><td>ai-engineer-fit <span class="badge">private</span></td><td class="art"><b>My year as an AI engineer, scored</b><span class="touch">self-assessment · gaps · what is next</span></td><td>The s88 year review against the senior AI-engineer bars, the gaps named. Its scores stay private (D7).</td><td>Self-assessment against a public bar.<span class="cap">all sixteen</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><p><b>Coverage, stated plainly.</b> Of ai-engineer-fit's sixteen capabilities, fourteen have an article, <b>C16 · public proof</b> is the site itself, and <b>C15 · users and feedback</b> has nothing: there are no users yet, and the site says so rather than implying any. <b>C01 · framing and business metric</b> rests on A13 alone, so it goes if D8 drops A13. The 19 draw on 15 repos; A19 draws on all of them.</p></div>
+
+  <h3>Non-goals</h3>
+  <ul>
+    <li>No blog engine, comments, newsletter or analytics beyond what Pages gives.</li>
+    <li>No rewrite of the four case studies' evidence; they become project hubs and keep their URLs.</li>
+    <li>No hosted demos brought back as part of this plan (D4 covers what to say instead).</li>
+    <li>No generated image presented as a screenshot or a result; no number that is not in a repo.</li>
+    <li>No private code published; private repos are described, not shown.</li>
+  </ul>
+</section>
+
+<section id="sec-02" data-plan-section="02">
+  <span class="eyebrow">02 · ground truth</span>
+  <h2>Fifteen facts behind today's score, and what the research says</h2>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th>Fact</th><th>Evidence</th><th class="nw">Status</th></tr></thead>
+    <tbody>
+      <tr><td>The first viewport is the 36-cell rubric matrix; the home page has 0 images, 0 videos and 5 SVGs</td><td class="ev">Playwright screenshots of the live site, 31 Dec, desktop and phone; DOM counts</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>Home renders 1,662 words, 5,899 px tall at 1440 px and 9,909 px at 390 px</td><td class="ev">same run</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>2 of 3 demo links on published pages return 404 (ConvFinQA, Transcript RAG); Data Pilot returns 200</td><td class="ev">curl, 31 Dec · <code>_projects/convfinqa-agent.md:74</code> · <code>transcript-rag.md:57</code> · <code>data-pilot.md:58</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>1 of 4 repo links returns 404, because transcript-rag-agent is private</td><td class="ev">curl · <code>transcript-rag.md:56</code> · <code>gh repo list</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>The demos were paused on purpose on 12 Oct: AWS was $28 a month, 95% App Runner; paused, $0.81</td><td class="ev">nmp-central-ai <code>.lavish/s05</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>The site still says "live on AWS" in three files</td><td class="ev"><code>_data/site.yml:4–7</code> · <code>_layouts/home.html:27,42</code> · <code>about.md:5,11,24</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>Two wordings s88 rejected are still published: "third on the board" and "unseen"</td><td class="ev"><code>dataagentbench.md:13,17</code> · <code>convfinqa-agent.md:11,16,23</code> · ai-engineer-fit <code>s88</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>Last content change 26 Sep, merged 28 Sep (PR #15): 94 days before this plan</td><td class="ev"><code>git log</code>; the 13 Nov commit only renamed agent folders</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>No published page mentions SFT, DPO or Qwen</td><td class="ev">grep over the four projects, three practices and <code>about.md</code>: 0 hits each</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>Case-study body text is within budget (1,386–1,841 words) but the files hold 2,970–3,575 words, and layouts render most of the front matter</td><td class="ev"><code>lint_case_study.py --all --no-net</code> · <code>wc -w</code> · rendered page count 3,791</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>Accessibility and speed are already excellent: axe 0 in both themes, 712 KB, LCP 640 ms</td><td class="ev">axe-core and a transfer and LCP probe on the live home page, 31 Dec</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>2,040 commits across 30 repos in 2026: 665 in September, 125 in December</td><td class="ev">ai-engineer-fit <code>s88</code>, from <code>git log</code> on every repo</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>DESIGN.md forbids what this plan proposes: placeholders (#5), a hero without the matrix (#7), and "a blog" (line 29)</td><td class="ev"><code>DESIGN.md:29,102,107</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>Media that already exists: 2 walkthrough films in the repo (3.5 MB, 2.8 MB), 16 app images, agent-made films and stills in reels-agent</td><td class="ev"><code>assets/video/</code> · <code>assets/img/</code> · reels-agent <code>experiments/e04–e06/out/</code></td><td class="nw"><span class="badge ok">verified</span></td></tr>
+      <tr><td>7 projects are unpublished by decision D4a; this plan does not change that</td><td class="ev"><code>AGENTS.md</code>, "Where things live"</td><td class="nw"><span class="badge ok">verified</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What the research says, and what each finding changes here</h3>
+  <div class="cards">
+    <div class="card"><span class="eyebrow">first impressions</span><h3>Appeal is judged in 50 ms</h3><p class="small">Visual appeal formed within 50 ms and tracked perceived usability [1, 2]. Caveat: the participants had no task.</p><p class="tag">→ D1 carries weight 3</p></div>
+    <div class="card"><span class="eyebrow">scanning</span><h3>Readers take in 20–28% of words</h3><p class="small">The layer-cake scan, headline to headline, as <code>AGENTS.md</code> already cites [3].</p><p class="tag">→ D6, and assertion headlines on every slide</p></div>
+    <div class="card"><span class="eyebrow">video</span><h3>Video helps only under the user's control</h3><p class="small">Users need to control it, know what it holds and have another way in; video is not scannable [4].</p><p class="tag">→ short muted loops; films are click to play</p></div>
+    <div class="card"><span class="eyebrow">motion and accessibility</span><h3>Anything moving over 5 s needs a pause</h3><p class="small">WCAG 2.2.2, and honour <code>prefers-reduced-motion</code> [5, 6]; autoplay harms many users [7, 8, 9].</p><p class="tag">→ pause control, posters under reduced motion</p></div>
+    <div class="card"><span class="eyebrow">hiring</span><h3>Production evidence beats notebooks</h3><p class="small">Reviewers look for live or recorded systems, evals and the reasoning behind a metric, and they reward curation [10, 11, 12, 13].</p><p class="tag">→ D4, honest numbers, 15 repos rather than 30</p></div>
+    <div class="card"><span class="eyebrow">engineer sites</span><h3>Writing is the proof that travels</h3><p class="small">eugeneyan.com, hamel.dev and huyenchip.com lead with articles [14, 15, 16].</p><p class="tag">→ the article as the unit; Option B's model</p></div>
+    <div class="card"><span class="eyebrow">2026 patterns</span><h3>Bento grids, real media, dark minimal</h3><p class="small">Mixed-size tiles with hover loops and lightboxes, and the near-black, hairline look of Linear and Vercel [17–22].</p><p class="tag">→ Option A's grid and tokens</p></div>
+    <div class="card"><span class="eyebrow">hosting</span><h3>Pages caps size, not ambition</h3><p class="small">1 GB per site, 100 GB a month of soft bandwidth, 10 builds an hour [23]. A 100 MB per-file cap is from a third-party source, unconfirmed.</p><p class="tag">→ media budgets, D10</p></div>
+  </div>
+</section>
+
+<section id="sec-03" data-plan-section="03">
+  <span class="eyebrow">03 · system architecture</span>
+  <h2>One new collection, one media slot, and every old URL kept</h2>
+  <figure class="fig">
+    <p class="fig-title">Figure · the site after V4: pages, URLs and how they link</p>
+    <div class="figscroll">
+    <svg class="map" viewBox="0 0 960 330" role="img" aria-label="Site map. Home links to the articles index, project hubs, the production page and about. The articles index links to 19 article pages. Project hubs link to two deep pages. Articles cross-link to project hubs and to three practice pages. The production page links to each project hub.">
+      <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L8 4L0 8Z"/></marker></defs>
+      <g id="e-home-art"><title>Home links to the articles index</title><path class="ed" d="M450 60 L150 110" marker-end="url(#ah)"/></g>
+      <g id="e-home-proj"><title>Home links to project hubs through the bento grid</title><path class="ed" d="M470 60 L380 110" marker-end="url(#ah)"/></g>
+      <g id="e-home-prod"><title>Home links to the production page</title><path class="ed" d="M495 60 L600 110" marker-end="url(#ah)"/></g>
+      <g id="e-home-about"><title>Home links to about</title><path class="ed" d="M515 60 L820 110" marker-end="url(#ah)"/></g>
+      <g id="e-art-a"><title>The index lists every article by track</title><path class="ed" d="M135 154 L135 218" marker-end="url(#ah)"/></g>
+      <g id="e-proj-deep"><title>Project hubs link to their deep pages</title><path class="ed" d="M370 154 L370 218" marker-end="url(#ah)"/></g>
+      <g id="e-a-proj"><title>Each article links to the project hubs it draws on</title><path class="ed x" d="M232 228 L300 156" marker-end="url(#ah)"/></g>
+      <g id="e-a-prac"><title>Articles link down to practices for the pattern in full</title><path class="ed x" d="M232 262 C 360 300, 470 300, 508 262" marker-end="url(#ah)"/></g>
+      <g id="e-prod-proj"><title>The production page links to each project's scorecard</title><path class="ed x" d="M508 132 L472 132" marker-end="url(#ah)"/></g>
+      <g id="n-home"><title>Home: new layout in the chosen direction</title><rect class="nd chg" x="400" y="16" width="160" height="44" rx="8"/><text class="t" x="480" y="36" text-anchor="middle">Home</text><text class="u" x="480" y="52" text-anchor="middle">/</text></g>
+      <g id="n-articles"><title>Articles index, new: articles grouped by six tracks</title><rect class="nd new" x="40" y="110" width="190" height="44" rx="8"/><text class="t" x="135" y="130" text-anchor="middle">Articles index</text><text class="u" x="135" y="146" text-anchor="middle">/articles/</text></g>
+      <g id="n-projects"><title>Project hubs: today's case studies, slimmed, same URLs</title><rect class="nd chg" x="270" y="110" width="200" height="44" rx="8"/><text class="t" x="370" y="130" text-anchor="middle">Project hubs</text><text class="u" x="370" y="146" text-anchor="middle">/projects/&lt;slug&gt;/</text></g>
+      <g id="n-production"><title>Production page, new: the rubric matrix moved off the home page (D9)</title><rect class="nd new" x="510" y="110" width="190" height="44" rx="8"/><text class="t" x="605" y="130" text-anchor="middle">Production rubric</text><text class="u" x="605" y="146" text-anchor="middle">/production/</text></g>
+      <g id="n-about"><title>About: kept, claims corrected in V0</title><rect class="nd kept" x="740" y="110" width="180" height="44" rx="8"/><text class="t" x="830" y="130" text-anchor="middle">About</text><text class="u" x="830" y="146" text-anchor="middle">/about/</text></g>
+      <g id="n-article"><title>Article pages, new: 19, one template</title><rect class="nd new" x="40" y="218" width="190" height="56" rx="8"/><text class="t" x="135" y="241" text-anchor="middle">19 articles</text><text class="u" x="135" y="259" text-anchor="middle">/articles/&lt;slug&gt;/</text></g>
+      <g id="n-deep"><title>Deep pages: kept as they are</title><rect class="nd kept" x="270" y="218" width="200" height="56" rx="8"/><text class="t" x="370" y="241" text-anchor="middle">Deep pages · 2</text><text class="u" x="370" y="259" text-anchor="middle">/projects/&lt;slug&gt;/&lt;name&gt;/</text></g>
+      <g id="n-practices"><title>Practices: kept as they are</title><rect class="nd kept" x="510" y="218" width="190" height="56" rx="8"/><text class="t" x="605" y="241" text-anchor="middle">Practices · 3</text><text class="u" x="605" y="259" text-anchor="middle">/practices/&lt;slug&gt;/</text></g>
+      <g id="legend"><title>Legend</title>
+        <rect class="nd new" x="740" y="222" width="22" height="14" rx="3"/><text class="lg" x="770" y="233">new</text>
+        <rect class="nd chg" x="740" y="244" width="22" height="14" rx="3"/><text class="lg" x="770" y="255">changed</text>
+        <rect class="nd kept" x="740" y="266" width="22" height="14" rx="3"/><text class="lg" x="770" y="277">kept</text>
+        <path class="ed x" d="M740 298 L762 298"/><text class="lg" x="770" y="302">cross-link</text></g>
+    </svg>
+    </div>
+    <figcaption><b>Only three page types are new: the articles index, the article and the production page.</b> Everything that exists keeps its URL, so links on a CV or in an old post still work.</figcaption>
+  </figure>
+
+  <h3>Components</h3>
+  <dl class="kv">
+    <dt>_articles/</dt><dd>the 19 articles; front matter carries every number with its denominator, source and caveat</dd>
+    <dt>_layouts/article.html</dt><dd>the article spine from the prototype: hero slot, header, three-bullet short version, "what this shows", slides, evidence, caveats, next</dd>
+    <dt>_layouts/home.html</dt><dd>the chosen direction: hero, showreel, bento grid, latest articles, skills, honest band</dd>
+    <dt>_includes/media.html</dt><dd>one media slot: placeholder, fallback or ready; image, loop, film or chart</dd>
+    <dt>assets/js/media.js</dt><dd>plays loops only in view, a pause control on each, posters under reduced motion; content works with no JS</dd>
+    <dt>_data/tracks.yml · capabilities.yml · repos.yml</dt><dd>six tracks, C01–C16 names, every repo with its visibility (a private repo has no URL)</dd>
+    <dt>scripts/lint_case_study.py</dt><dd>grows an article lint and four checks; stays the executable contract</dd>
+    <dt>scripts/media_report.py</dt><dd>lists every slot, its status and bytes; fails the live build on a bare placeholder or a blown budget</dd>
+  </dl>
+
+  <h3>Contracts (exact shapes)</h3>
+<pre class="sig card"><code># _articles/&lt;slug&gt;.md: front matter
+title: "Seven ways to move one benchmark: the champion prompt scored 90.8% on a Mac"   # an assertion with its number
+track: evals                  # one id from _data/tracks.yml: evals | train | rag | prod | plat | mm
+order: 1                      # place within the track
+date: 2027-01-15              # first published
+updated: 2027-01-15
+projects: [convfinqa-agent]   # _projects slugs; drives the cross-links
+repos: [ConvFinQA-agent, nmp-ai-gateway]   # ids in _data/repos.yml; visibility comes from there
+dek: "Prompt search, a significance gate, one Agent SDK session, …"   # at most 40 words
+tldr:                         # exactly three, question then answer
+  - { q: "What moved it most?", a: "One Agent SDK session: 81.7% → 90.5% on the same 349 questions …" }
+capabilities: [C10, C03, C04, C13]   # ids in _data/capabilities.yml
+shows: "Framing an eval so every change has a number, a denominator and a price."
+numbers:                      # every number the body states
+  - { value: "90.8%", n: "317/349", source: "nmp-ai-gateway/README.md", caveat: "+1 question on the champion, not significant" }
+media:
+  hero: { kind: loop, src: /assets/media/a01/hero.mp4, poster: /assets/media/a01/hero.avif,
+          ratio: "21:9", status: placeholder, fallback: /assets/img/convfinqa/demo-console.png,
+          brief: "the ladder animated, bars in run order, rule where 770 becomes 349",
+          source: "illustration of evaluation/story.json" }
+caveats: ["The 349-question split has steered nine promotion decisions.", "…"]
+
+# _includes/media.html: one slot
+{% include media.html kind="image|loop|film|chart" src="…" poster="…" ratio="16:9" alt="…"
+   caption="…" brief="…" status="placeholder|ready" fallback="…" source="repo path | illustration" %}
+#   preview build (site.media_preview: true) and status=placeholder → the labelled dashed slot
+#   live build, status=placeholder, fallback set → the fallback still, no "coming soon"
+#   live build, status=placeholder, no fallback  → nothing; the figure beside it still carries the claim
+#   status=ready, kind=loop → &lt;video muted loop playsinline preload="none" poster&gt; plus a pause button
+#   kind=film                → poster and a play button; a third-party player loads only on click (D10)
+
+# URLs
+/                          home
+/articles/                 index by track          (new)
+/articles/&lt;slug&gt;/          article                 (new)
+/production/               the rubric matrix       (new, D9)
+/projects/&lt;slug&gt;/          project hub             (kept)
+/projects/&lt;slug&gt;/&lt;name&gt;/   deep page               (kept)
+/practices/&lt;slug&gt;/         practice                (kept)</code></pre>
+
+  <h3>Data model</h3>
+  <p>One new collection, <code>articles</code>, with the front matter above, and three new data files. No database, no build step outside Jekyll. Project pages keep their front matter; the home page reads <code>headline</code>, <code>metric</code> and a new optional <code>tile</code> block (kind, src, poster, size) for the bento grid.</p>
+
+  <h3 id="media">Media slots: what goes where, how big, and how it is made</h3>
+  <div class="tablewrap"><table class="mid media-kinds">
+    <thead><tr><th>Slot</th><th>Shape</th><th>Budget</th><th>Motion rule</th><th>Made with</th></tr></thead>
+    <tbody>
+      <tr><td>Showreel</td><td>21:9 desktop, 4:5 phone · 8–12 s loop</td><td>≤ 4 MB MP4 + WebM · poster AVIF ≤ 120 KB</td><td>muted, plays only in view, pause button, poster under reduced motion</td><td>Remotion or a screen recorder, cut from the tile loops</td></tr>
+      <tr><td>Tile loop</td><td>16:9 or 4:5 · 3–6 s</td><td>≤ 1.5 MB</td><td>same; under 5 s needs no pause, but gets one anyway</td><td>screen recording of the real app, or a chart animated from committed numbers</td></tr>
+      <tr><td>Cover</td><td>16:9 · 1600 × 900</td><td>≤ 150 KB AVIF or WebP</td><td>still</td><td>a Playwright still, a rendered chart, or a generated illustration labelled as one</td></tr>
+      <tr><td>Screenshot</td><td>16:10 · 1440 × 900 capture</td><td>≤ 250 KB</td><td>still, opens in a lightbox</td><td>Playwright; private repos show UI only, never code</td></tr>
+      <tr><td>Walkthrough film</td><td>16:9 · 1–4 min, captions in VTT</td><td>≤ 25 MB self-hosted, or YouTube unlisted behind a click-to-load facade</td><td>never autoplays</td><td>the reels-agent pipeline with a Qwen3-TTS voice, or a narrated screen recording</td></tr>
+      <tr><td>Chart</td><td>any · SVG</td><td>a few KB</td><td>still; may be animated for a loop</td><td>hand-drawn SVG on the <code>.dia</code> contract, from committed numbers only</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><p><b>A new rule for generated media.</b> A generated image or film is either the work itself (A14's films, A18's renders, labelled "made by the pipeline") or decoration (labelled "illustration"). It is never a stand-in for a screenshot, a chart or a result. Third-party reference footage, such as reels-agent's <code>.cache/ref/</code>, is never used.</p></div>
+  <p class="small"><b>Usable now:</b> the transcript-rag and floor-plan walkthroughs in <code>assets/video/</code> · 16 app screenshots in <code>assets/img/</code> · reels-agent's Night Post film and 20 stills, the explainer film and stills, and the narrated Data Pilot film · Data Pilot's MLflow trace GIF (12 MB, to re-encode as a ≤ 1.5 MB loop) · the floor-plan product tour · gateway screenshots, after curation.</p>
+
+  <h3>Constraints</h3>
+  <ul>
+    <li>GitHub Pages and the <code>github-pages</code> plugin set only; the local container build skips that set, so anything plugin-shaped is checked on a Pages preview (see <code>AGENTS.md</code>).</li>
+    <li>Total media under 300 MB, well inside the 1 GB limit; long films off-site if D10 says so.</li>
+    <li>No JS framework; <code>media.js</code> stays under 3 KB and every page reads with JS off.</li>
+    <li>IBM Plex stays the only typeface: no new font bytes.</li>
+    <li>Asset URLs carry <code>?v=</code> (never-list #20); layouts read collections, never hand-kept lists (#17).</li>
+    <li>Private repos: no link, no code on screen, no data from a customer or a third party.</li>
+  </ul>
+</section>
+
+<section id="sec-04" data-plan-section="04">
+  <span class="eyebrow">04 · program design</span>
+  <h2>The lint grows an article check and four rules; one script reports every slot</h2>
+  <h3>File layout</h3>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th>File</th><th class="nw">New / changed</th><th>Owns</th></tr></thead>
+    <tbody>
+      <tr><td><code>_articles/*.md</code></td><td class="nw">new</td><td>19 articles, written in waves (V1, V3, V4)</td></tr>
+      <tr><td><code>_layouts/article.html</code></td><td class="nw">new</td><td>the article spine</td></tr>
+      <tr><td><code>_layouts/home.html</code></td><td class="nw">changed</td><td>the chosen direction; the matrix moves to <code>production.md</code></td></tr>
+      <tr><td><code>articles.md</code> · <code>production.md</code></td><td class="nw">new</td><td>the track index; the rubric matrix page</td></tr>
+      <tr><td><code>_includes/media.html</code> · <code>tile.html</code> · <code>article-card.html</code></td><td class="nw">new</td><td>a media slot; a bento tile; a card for rows and indexes</td></tr>
+      <tr><td><code>assets/js/media.js</code></td><td class="nw">new</td><td>in-view play, pause control, reduced motion</td></tr>
+      <tr><td><code>assets/css/tokens.css</code> · <code>site.css</code></td><td class="nw">changed</td><td>the dark-first token set (D2), grid, tile, article and slot styles</td></tr>
+      <tr><td><code>_data/tracks.yml</code> · <code>capabilities.yml</code> · <code>repos.yml</code></td><td class="nw">new</td><td>tracks, C01–C16 names, repo visibility</td></tr>
+      <tr><td><code>_config.yml</code> · <code>_config.preview.yml</code></td><td class="nw">changed · new</td><td>the <code>articles</code> collection and permalink; <code>media_preview: true</code> for previews only</td></tr>
+      <tr><td><code>scripts/lint_case_study.py</code></td><td class="nw">changed</td><td><code>lint_article</code> and four checks; <code>WORD_BUDGET["article"] = 1800</code></td></tr>
+      <tr><td><code>scripts/media_report.py</code></td><td class="nw">new</td><td>the slot inventory and its budget gate</td></tr>
+      <tr><td><code>tests/test_lint_articles.py</code></td><td class="nw">new</td><td>fixtures for every new check</td></tr>
+      <tr><td><code>DESIGN.md</code> · <code>AGENTS.md</code></td><td class="nw">changed</td><td>the brief and never-list after D11; the article budget and spine</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Signatures (every new public function, in the lint's existing style)</h3>
+<pre class="sig card"><code># scripts/lint_case_study.py: checks take the file's Report and append ✓ / ✗ / ! lines
+WORD_BUDGET = {"project": 1800, "practice": 2200, "deep": 2500, "page": 800, "article": 1800}
+
+def lint_article(path: Path, no_net: bool) -&gt; Report: ...
+def check_tldr(rep: Report, fm: dict) -&gt; None: ...                 # exactly 3 {q, a}; each a ≤ 30 words
+def check_numbers(rep: Report, fm: dict, body: str) -&gt; None: ...   # each number: value, n, source; body numbers listed
+def check_repos(rep: Report, fm: dict, body: str, repos: dict) -&gt; None: ...   # private: no URL, no link in body
+def check_media_slots(rep: Report, body: str, preview: bool) -&gt; None: ...    # parses every media.html include
+def check_claims(rep: Report, body: str, fm: dict) -&gt; None: ...    # "live" on a paused demo; "unseen"; "third on the board"
+
+# scripts/media_report.py
+@dataclass(frozen=True)
+class MediaSlot:
+    page: Path
+    kind: Literal["image", "loop", "film", "chart"]
+    src: str | None
+    poster: str | None
+    ratio: str
+    status: Literal["placeholder", "ready"]
+    fallback: str | None
+    source: str
+    bytes: int | None
+
+def collect_slots(root: Path) -&gt; list[MediaSlot]: ...
+def media_report(root: Path, budget_mb: float = 300.0, strict: bool = False) -&gt; tuple[list[MediaSlot], list[str]]: ...
+
+// assets/js/media.js
+/** One IntersectionObserver: play at ≥ 50% visible, pause below; respects reduced motion. */
+export function initMedia(root: ParentNode = document): void
+function bindPause(video: HTMLVideoElement, button: HTMLButtonElement): void
+function loadFilm(slot: HTMLElement): void   // swaps the poster for the player on click</code></pre>
+  <h3>Call stack · main path</h3>
+<pre class="sig card"><code>git push → Pages build (github-pages gem, _config.yml)
+  → collection articles → _layouts/article.html
+      → {% include media.html … %}  → site.media_preview ? labelled slot : ready | fallback | nothing
+      → {% include diagrams/chart/&lt;name&gt;.svg %}  → the evidence figure
+  → assets/js/media.js  initMedia(document)  → observe loops → play / pause / reduced motion
+CI .github/workflows/lint.yml
+  → lint_case_study.py --all --no-net → lint_article() → check_tldr, check_numbers, check_repos,
+      check_media_slots, check_claims, check_budget, check_fig_titles → exit 1 on any ✗
+  → media_report.py --strict → exit 1 on a bare placeholder or a blown budget</code></pre>
+  <h3>Boundaries</h3>
+  <ul>
+    <li>An article never links a repo marked private in <code>_data/repos.yml</code>; the lint enforces it.</li>
+    <li><code>media.js</code> is enhancement only: no content, caption or link depends on it.</li>
+    <li>No third-party script or frame loads before a click.</li>
+    <li>A generated asset never sits inside a <code>.fig</code>; the lint reads <code>source</code>.</li>
+    <li>Layouts read collections and data files; no hand-kept list of projects or articles.</li>
+  </ul>
+</section>
+
+<section id="sec-05" data-plan-section="05">
+  <span class="eyebrow">05 · vertical slices</span>
+  <h2>Six slices, and the site is honest from the first one</h2>
+  <div class="cards">
+    <article class="card" data-slice="V0">
+      <h3>V0 · Make every claim true</h3>
+      <dl class="kv">
+        <dt>hypothesis</dt><dd data-field="hypothesis">The live site stops saying anything untrue before it gets prettier: no "live" for a paused demo, no dead link, no rejected wording. s88's defensible versions replace them, e.g. "deployed to AWS with keyless OIDC Terraform", plus recordings.</dd>
+        <dt>review path</dt><dd data-field="review-path">Local build at <code>http://127.0.0.1:8790/</code>, then <code>/about/</code> and the four project pages; the same pages on Pages after merge</dd>
+        <dt>gate</dt><dd data-field="gate">lint <code>--all</code> with network passes · 0 non-200 external links · grep for "live on AWS", "third on the" and "unseen" in published pages returns 0 · then a read-through</dd>
+        <dt>repos</dt><dd>nmp-dsci.github.io</dd>
+      </dl>
+    </article>
+    <article class="card" data-slice="V1">
+      <h3>V1 · One article, end to end</h3>
+      <dl class="kv">
+        <dt>hypothesis</dt><dd data-field="hypothesis">A01 in the new template reads in under a minute from headline, short version and figure, and every number on it traces to a file.</dd>
+        <dt>review path</dt><dd data-field="review-path"><code>/articles/convfinqa-seven-ways/</code> on the preview build, opened with <code>/review</code> in Lavish</dd>
+        <dt>gate</dt><dd data-field="gate"><code>tests/test_lint_articles.py</code> passes · lint passes with the new checks · axe 0 in both themes · ≤ 1,800 body words · then your review</dd>
+        <dt>repos</dt><dd>nmp-dsci.github.io; numbers from ConvFinQA-agent and nmp-ai-gateway</dd>
+      </dl>
+    </article>
+    <article class="card" data-slice="V2">
+      <h3>V2 · Home and project hubs</h3>
+      <dl class="kv">
+        <dt>hypothesis</dt><dd data-field="hypothesis">A first-time visitor can name three things you built within five seconds of landing, and every old URL still resolves.</dd>
+        <dt>review path</dt><dd data-field="review-path"><code>/</code>, <code>/projects/</code> and <code>/production/</code> on the preview build at 1440, 768 and 390 px, both themes</dd>
+        <dt>gate</dt><dd data-field="gate"><code>audit_pages.mjs</code> with home and the index added: axe 0, no overflow · Lighthouse performance ≥ 95 · old URLs 200 or redirect · <code>/design-audit</code> ≥ 90 on the s13 rubric · then a five-second test with two people</dd>
+        <dt>repos</dt><dd>nmp-dsci.github.io</dd>
+      </dl>
+    </article>
+    <article class="card" data-slice="V3">
+      <h3>V3 · Wave 1: eight articles</h3>
+      <dl class="kv">
+        <dt>hypothesis</dt><dd data-field="hypothesis">The training, local-model and production stories are on the site with their evidence: A02–A06, A15, A16, A18.</dd>
+        <dt>review path</dt><dd data-field="review-path"><code>/articles/</code> and each article on the preview build; <code>/review</code> per article</dd>
+        <dt>gate</dt><dd data-field="gate">lint <code>--all</code> passes · each PR carries a number → file table · live build shows fallbacks, never placeholders · then your review</dd>
+        <dt>repos</dt><dd>nmp-dsci.github.io; numbers from 4 repos</dd>
+      </dl>
+    </article>
+    <article class="card" data-slice="V4">
+      <h3>V4 · Wave 2, the track index and the skills matrix</h3>
+      <dl class="kv">
+        <dt>hypothesis</dt><dd data-field="hypothesis">All six tracks are populated, and a skills matrix shows which article proves which capability, gaps included.</dd>
+        <dt>review path</dt><dd data-field="review-path"><code>/articles/#&lt;track&gt;</code> for each track, and the skills matrix on the about page</dd>
+        <dt>gate</dt><dd data-field="gate">lint <code>--all</code> · every capability in an article's front matter exists in <code>capabilities.yml</code> · C15 stated as a gap · then your review of the ten</dd>
+        <dt>repos</dt><dd>nmp-dsci.github.io; numbers from 11 repos</dd>
+      </dl>
+    </article>
+    <article class="card" data-slice="V5">
+      <h3>V5 · Fill the media, then tune performance</h3>
+      <dl class="kv">
+        <dt>hypothesis</dt><dd data-field="hypothesis">Every slot shows real media inside its budget, and the site is still fast and accessible with video on it.</dd>
+        <dt>review path</dt><dd data-field="review-path">The live site at 390 and 1440 px; <code>uv run python scripts/media_report.py --strict</code></dd>
+        <dt>gate</dt><dd data-field="gate">0 placeholders · every slot within budget · total &lt; 300 MB · Lighthouse ≥ 95 on home and one article · pause and reduced motion checked by hand · private-repo stills reviewed</dd>
+        <dt>repos</dt><dd>nmp-dsci.github.io; media made in reels-agent and nmp-ai-gateway</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section id="sec-06" data-plan-section="06">
+  <span class="eyebrow">06 · verification</span>
+  <h2>Each slice has a deterministic gate before anyone judges it</h2>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th class="nw">Slice</th><th>Tests (file)</th><th>Eval / metric</th><th>Mocked</th><th>Done means</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">V0</td><td><code>lint_case_study.py --all</code> (network on) and a grep for banned claims</td><td>0 dead links; 0 banned phrases</td><td>nothing: real network</td><td>home, about and four project pages say only what is true on the day</td></tr>
+      <tr><td class="nw">V1</td><td><code>tests/test_lint_articles.py</code>: good article, missing denominator, private link, placeholder on a live build, four-bullet TL;DR</td><td>axe 0 both themes · ≤ 1,800 words · headline, short version and figure inside two screens at 1440 px</td><td>YAML fixtures; no network</td><td>A01 renders from its front matter and you sign it off in <code>/review</code></td></tr>
+      <tr><td class="nw">V2</td><td><code>audit_pages.mjs</code> with <code>/</code> and <code>/articles/</code> added; Lighthouse CLI</td><td><code>/design-audit</code> ≥ 90 on the s13 rubric · LCP &lt; 2.5 s on throttled mobile</td><td>none</td><td>home and hubs ship in the chosen direction; every old URL resolves</td></tr>
+      <tr><td class="nw">V3</td><td>lint <code>--all</code>; the number → file table in each PR</td><td>every stated number traced; each article within budget</td><td>none</td><td>eight articles live, with fallbacks where media is pending</td></tr>
+      <tr><td class="nw">V4</td><td>lint <code>--all</code> plus a coverage check over <code>capabilities</code></td><td>15 of 16 capabilities covered; the gap named</td><td>none</td><td>ten more articles; the index and the skills matrix live</td></tr>
+      <tr><td class="nw">V5</td><td><code>scripts/media_report.py --strict</code>; Lighthouse; a manual WCAG 2.2.2 pass</td><td>0 placeholders · budgets met · ≥ 95 performance</td><td>none</td><td>every slot ready; the site is still fast</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sec-07" data-plan-section="07">
+  <span class="eyebrow">07 · risks, migration, rollback</span>
+  <h2>The worst failure is a placeholder or an overclaim reaching the live site</h2>
+  <div class="tablewrap"><table class="mid">
+    <thead><tr><th>Risk / failure mode</th><th>What covers it</th></tr></thead>
+    <tbody>
+      <tr><td>A labelled placeholder ships to the live site</td><td><code>media.html</code> draws placeholders only when <code>site.media_preview</code> is true; <code>media_report.py --strict</code> fails CI on a placeholder with no fallback</td></tr>
+      <tr><td>Video slows the first screen</td><td>per-slot budgets; poster first; <code>preload="none"</code>; play only in view; Lighthouse gates in V2 and V5</td></tr>
+      <tr><td>Motion fails WCAG 2.2.2</td><td>a pause button on every loop; posters under <code>prefers-reduced-motion</code>; no sound without a click</td></tr>
+      <tr><td>A generated image is read as evidence</td><td>the generated-media rule (§03); the lint refuses a generated <code>source</code> inside a <code>.fig</code></td></tr>
+      <tr><td>Overclaims come back: "live", "third on the board", "unseen"</td><td><code>check_claims</code> in the lint, with s88's defensible wordings as the reference</td></tr>
+      <tr><td>A private repo leaks through a link or a screenshot</td><td><code>check_repos</code>; every private-repo still reviewed by hand in V5 (A7)</td></tr>
+      <tr><td>A13 names a public figure</td><td>D8: method first, anonymised, results in aggregate</td></tr>
+      <tr><td>Old URLs break links on a CV or in past posts</td><td>no existing URL moves; anything that does gets <code>redirect_from</code> (A2); V2 checks every old URL</td></tr>
+      <tr><td>Nineteen articles stall half-written</td><td>waves; the site is complete after every slice; an article ships whole or not at all</td></tr>
+      <tr><td>Bandwidth passes the 100 GB soft monthly limit</td><td>loops ≤ 1.5 MB; films on YouTube unlisted behind a facade if D10 says so</td></tr>
+    </tbody>
+  </table></div>
+  <dl class="kv">
+    <dt>migration</dt><dd>None for data: <code>_articles</code> is new, and existing pages change only in layout. The rubric matrix moves to <code>/production/</code> (D9).</dd>
+    <dt>back-compat</dt><dd>Every existing URL keeps resolving: <code>/projects/*</code>, their deep pages, <code>/practices/*</code> and <code>/about/</code>.</dd>
+    <dt>rollback</dt><dd>One PR per slice; revert its merge commit and Pages redeploys in about a minute. V0 stands on its own and should stay even if the redesign is dropped.</dd>
+  </dl>
+</section>
+
+<section id="sec-08" data-plan-section="08">
+  <span class="eyebrow">08 · assumptions register</span>
+  <h2>Thirteen assumptions: six verified, seven checked in a slice</h2>
+  <p class="sub">The build may rely on nothing that is not in this table.</p>
+  <div class="tablewrap"><table class="mid" id="assumptions">
+    <thead><tr><th class="nw">#</th><th>Assumption</th><th class="nw">Status</th><th>Evidence / how it gets checked</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">A1</td><td><code>_articles</code> is a plain Jekyll collection and needs no plugin outside the github-pages set</td><td class="nw"><span class="badge ok">verified</span></td><td><code>_config.yml</code> already declares three collections the same way</td></tr>
+      <tr><td class="nw">A2</td><td><code>jekyll-redirect-from</code> works on Pages, so a moved URL can redirect</td><td class="nw"><span class="badge warn">verify in V2</span></td><td>build a redirect on a Pages preview and curl the old URL</td></tr>
+      <tr><td class="nw">A3</td><td>Pages limits hold for this media plan: 1 GB per site, 100 GB a month soft bandwidth, per-file cap unconfirmed</td><td class="nw"><span class="badge warn">verify in V5</span></td><td>docs.github.com limits page; <code>media_report.py</code> total under 300 MB and no file over 25 MB</td></tr>
+      <tr><td class="nw">A4</td><td>The Data Pilot demo works past its landing page, so it can keep the word "live"</td><td class="nw"><span class="badge warn">verify in V0</span></td><td>200 on 31 Dec; click through demo mode before the word stays</td></tr>
+      <tr><td class="nw">A5</td><td>The paused demos cost about $0.81 a month and can be woken</td><td class="nw"><span class="badge ok">verified</span></td><td>nmp-central-ai <code>.lavish/s05</code></td></tr>
+      <tr><td class="nw">A6</td><td>Every number in the article table is in a committed file</td><td class="nw"><span class="badge warn">verify in V1, V3, V4</span></td><td>every row's number came from its repo's README or <code>.lavish/</code> pages while this plan was written, and s88's audit wordings were applied (A07, A10); each article re-checks against the file when written; A08's tau2 figure is not yet understood</td></tr>
+      <tr><td class="nw">A7</td><td>Screenshots from private repos show UI only: no code, keys or third-party data</td><td class="nw"><span class="badge warn">verify in V5</span></td><td>a hand check per still, listed in the media report</td></tr>
+      <tr><td class="nw">A8</td><td>Animated charts can be rendered from the evidence tables with Remotion or a screen recorder</td><td class="nw"><span class="badge warn">verify in V1</span></td><td>A01's hero made end to end</td></tr>
+      <tr><td class="nw">A9</td><td>The gateway can render stills and short clips locally at no API cost</td><td class="nw"><span class="badge ok">verified</span></td><td>nmp-ai-gateway README lists Qwen-Image 2.1 Turbo and LTX-2.5; the Night Post's 20 stills took about 70 minutes</td></tr>
+      <tr><td class="nw">A10</td><td>Visitors scan headlines and leave inside a minute</td><td class="nw"><span class="badge ok">verified</span></td><td><code>AGENTS.md</code>, citing NN/g eyetracking</td></tr>
+      <tr><td class="nw">A11</td><td>The forecast ledger can be written up without naming the public figure it scores</td><td class="nw"><span class="badge ok">verified</span></td><td>D8, 31 Dec: method first, anonymised, results in aggregate</td></tr>
+      <tr><td class="nw">A12</td><td>transcript-rag-agent and nmp-ai-gateway stay private</td><td class="nw"><span class="badge ok">verified</span></td><td>D5, 31 Dec: summarised, labelled "private repo", never linked</td></tr>
+      <tr><td class="nw">A13</td><td>Adding <code>lint_article</code> leaves the existing pages' lint results unchanged</td><td class="nw"><span class="badge warn">verify in V1</span></td><td><code>--all --no-net</code> before and after; the same seven PASS lines</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sec-09" data-plan-section="09">
+  <span class="eyebrow">09 · decisions</span>
+  <h2>Eleven decisions, all resolved: every recommendation taken</h2>
+  <p class="sub">Answered in conversation on 31 Dec 2026: "do the build with all your recommendations". Each is written into the sections it changes.</p>
+  <h3>Resolved</h3>
+  <div class="tablewrap"><table class="mid" id="resolved">
+    <thead><tr><th class="nw">#</th><th>Decision</th><th>Written into</th></tr></thead>
+    <tbody>
+      <tr><td class="nw">D1</td><td>Option A "Showreel" for the home page, with Option B's track index for <code>/articles/</code></td><td>§03 components, V2</td></tr>
+      <tr><td class="nw">D2</td><td>Dark by default; the light toggle is remembered; both themes audited</td><td>§04 tokens, V2</td></tr>
+      <tr><td class="nw">D3</td><td>Labelled placeholders in preview builds only; the live site shows the best existing still, or nothing</td><td>§03 media contract, V1, §07</td></tr>
+      <tr><td class="nw">D4</td><td>Paused demos say "paused to save cost" and show the recording; dead links removed</td><td>V0</td></tr>
+      <tr><td class="nw">D5</td><td>Private repos summarised, labelled "private repo", never linked; UI stills only</td><td>§04 <code>check_repos</code>, A12</td></tr>
+      <tr><td class="nw">D6</td><td>All 19 articles; the four reserves stay in reserve</td><td>01c, V1, V3, V4</td></tr>
+      <tr><td class="nw">D7</td><td>The year-review scorecard stays private; A19 uses only its commit counts</td><td>01c (R4), A19</td></tr>
+      <tr><td class="nw">D8</td><td>A13 is method first, anonymised, results in aggregate</td><td>01c (A13), A11</td></tr>
+      <tr><td class="nw">D9</td><td>The rubric matrix moves to <code>/production/</code>, linked from home and each project</td><td>§03 site map, V2</td></tr>
+      <tr><td class="nw">D10</td><td>Short loops live in the repo; films go on YouTube unlisted behind a click-to-load facade</td><td>§03 media slots, <code>media.js</code></td></tr>
+      <tr><td class="nw">D11</td><td>DESIGN.md #5, #7 and "not a blog" retired and replaced as written; the generated-media and motion rules added</td><td>V1 (<code>DESIGN.md</code>, <code>AGENTS.md</code>)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="sec-10" data-plan-section="10">
+  <span class="eyebrow">10 · review contract</span>
+  <h2>Each PR names its slice and lists its deviations</h2>
+  <p>Sections 03–06 and the resolved decisions. Each PR names its slice and lists deviations from this plan with reasons; a deviation updates §04 or §05 here before merge.</p>
+<pre class="sig card"><code>## Plan
+- Plan: nmp-dsci.github.io/.lavish/s13_portfolio-refactor-plan.html
+- Slice: V&lt;n&gt; — &lt;hypothesis&gt;
+- Review path: &lt;url or command&gt;
+
+## Numbers in this PR
+| number | denominator | file |
+
+## Deviations from plan
+- none   (or: what changed — why — plan §n updated)</code></pre>
+  <div class="callout"><p><b>Definition of ready:</b> §00–§10 filled or n/a with a reason · no placeholder markers left · every assumption verified or tied to a slice · no open decisions · every slice has a review path. <b>Ready on 31 Dec:</b> <code>check_plan.py --ready</code> passes.</p></div>
+</section>
+
+<aside class="sources" aria-labelledby="src-h" style="margin-top:var(--s8)">
+  <span class="eyebrow">sources</span>
+  <h2 id="src-h" style="font-size:var(--t2)">Where the research came from</h2>
+  <ol>
+    <li><a href="https://www.nature.com/news/2006/060109/full/news060109-13.html" target="_blank" rel="noopener">Nature news: first impressions count, 2006</a></li>
+    <li><a href="https://tandfonline.com/doi/abs/10.1080/01449290500330448" target="_blank" rel="noopener">Lindgaard et al., Attention web designers: you have 50 milliseconds, 2006</a></li>
+    <li><a href="https://www.nngroup.com/articles/f-shaped-pattern-reading-web-content-discovered/" target="_blank" rel="noopener">NN/g: F-shaped reading and the layer cake</a></li>
+    <li><a href="https://nngroup.com/articles/video-usability" target="_blank" rel="noopener">NN/g: video usability</a></li>
+    <li><a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide" target="_blank" rel="noopener">W3C: Understanding WCAG 2.2.2 Pause, Stop, Hide</a></li>
+    <li><a href="https://hidde.blog/meeting-2-22-pause-stop-hide-with-prefers-reduced-motion/" target="_blank" rel="noopener">hidde.blog: meeting 2.2.2 with prefers-reduced-motion</a></li>
+    <li><a href="https://a11yproject.com/posts/never-use-auto-play" target="_blank" rel="noopener">The A11Y Project: never use auto-play</a></li>
+    <li><a href="https://www.section508.gov/blog/avoid-auto-playing-content/" target="_blank" rel="noopener">Section508.gov: avoid auto-playing content</a></li>
+    <li><a href="https://designsystem.harvardsites.harvard.edu/news/2025/02/autoplaying-hero-background-videos-digital-design" target="_blank" rel="noopener">Harvard design system: autoplaying hero background videos</a></li>
+    <li><a href="https://www.dataexpert.io/blog/ultimate-guide-ai-engineering-portfolios" target="_blank" rel="noopener">DataExpert: guide to AI engineering portfolios</a></li>
+    <li><a href="https://machinelearningmastery.com/ultimate-guide-building-machine-learning-portfolio-lands-jobs/" target="_blank" rel="noopener">Machine Learning Mastery: a portfolio that lands jobs</a></li>
+    <li><a href="https://datatalks.club/wiki/ai-engineering-portfolio-projects" target="_blank" rel="noopener">DataTalks.Club: AI engineering portfolio projects</a></li>
+    <li><a href="https://onehour.digital/inspiration/ai-project-portfolio-examples" target="_blank" rel="noopener">onehour.digital: AI project portfolio examples</a></li>
+    <li><a href="https://eugeneyan.com/" target="_blank" rel="noopener">eugeneyan.com</a></li>
+    <li><a href="https://hamel.dev" target="_blank" rel="noopener">hamel.dev</a></li>
+    <li><a href="https://huyenchip.com/" target="_blank" rel="noopener">huyenchip.com</a></li>
+    <li><a href="https://colorlib.com/wp/portfolio-design-trends/" target="_blank" rel="noopener">Colorlib: portfolio design trends</a></li>
+    <li><a href="https://elementor.com/blog/best-web-developer-portfolio-examples/" target="_blank" rel="noopener">Elementor: web developer portfolio examples</a></li>
+    <li><a href="https://www.b12.io/resource-center/website-design/12-of-the-best-portfolio-website-examples-to-inspire-you-in-2026.html" target="_blank" rel="noopener">B12: portfolio website examples for 2026</a></li>
+    <li><a href="https://www.awwwards.com/sites/an-ai-portfolio-in-the-cosmos" target="_blank" rel="noopener">Awwwards: an AI portfolio in the cosmos</a></li>
+    <li><a href="https://www.framer.com/marketplace/components/video-bento-grid/" target="_blank" rel="noopener">Framer: video bento grid component</a></li>
+    <li><a href="https://bootcamp.uxdesign.cc/the-rise-of-linear-style-design-origins-trends-and-techniques-4fd96aab7646" target="_blank" rel="noopener">UX Collective: the rise of Linear-style design</a></li>
+    <li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">GitHub Docs: GitHub Pages limits</a></li>
+  </ol>
+  <p class="small">Repo evidence: ai-engineer-fit <code>s88</code> (year review) and <code>s89</code> (building with agents); each project's <code>.lavish/</code> pages and README, cited row by row above. Styled with the house UI, <code>house.css</code> at its default hue; the prototypes carry the proposed site tokens.</p>
+</aside>
+
+</main>
+<script>
+(() => {
+  /* scale each live prototype frame from its real width to its box */
+  const fit = (pv) => { const f = pv.querySelector('iframe'); if (!f) return;
+    const k = pv.clientWidth / Number(f.getAttribute('width'));
+    f.style.width = f.getAttribute('width') + 'px'; f.style.height = f.getAttribute('height') + 'px';
+    f.style.transform = 'scale(' + k + ')'; };
+  const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.pv').forEach((pv) => { fit(pv); ro.observe(pv); });
+
+  /* article filters */
+  const rows = [...document.querySelectorAll('#art-table tbody tr')];
+  const fbtns = [...document.querySelectorAll('.filters button')];
+  fbtns.forEach((b) => b.addEventListener('click', () => {
+    fbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    rows.forEach((r) => { r.hidden = !(b.dataset.f === 'all' || r.dataset.track === b.dataset.f); });
+  }));
+
+})();
+</script>
+</body>
+</html>

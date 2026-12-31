@@ -1,0 +1,4 @@
+# Preview builds only: show every placeholder media slot as a labelled box that says
+# exactly what goes there (decision D3). Never deployed; GitHub Pages reads _config.yml.
+#   docker run … jekyll build --config _config.yml,_config.preview.yml -d /site/_probe_preview
+media_preview: true

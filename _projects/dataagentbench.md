@@ -10,11 +10,12 @@ tldr: >-
   an optimiser reads where it breaks and writes one prompt per dataset under four leak guards; five
   rounds, four promotions.
 outcome: >-
-  Pass@1 optimised from 44.0% to 90.4% in five rounds by scoring its SQL against goldens; third on
-  the public board, one trial against five.
+  Pass@1 optimised from 44.0% to 90.4% in five rounds by scoring its SQL against goldens; in-sample,
+  one trial, unsubmitted.
 proof_line: >-
   v8 scores Pass@1 90.4%, the board's mean over its 12 datasets (48 of 54 answers, one trial), from
-  v0's 44.0%; the board's top two are 94.7% and 90.6% over five trials, so this sits third by 0.2 pp.
+  v0's 44.0%, on a scorer rebuilt from the board's 14,480 published answers; in-sample and never
+  submitted, so it is not a board position.
 tags: [Agents, Data]
 # the card and the page header lead with the optimisation result; cost and rubric follow
 lead: metric
@@ -184,13 +185,13 @@ leaderboard scores them. This build re-hosts the data in Postgres, puts one Clau
 analyst on the 54, and optimises what it writes: the SQL statement, not the answer.
 
 <div class="slide" id="slide-1a">
-  <h3><span class="n">1a</span>Five promotions in five days: 44.0% → 90.4%, on the board's second line</h3>
+  <h3><span class="n">1a</span>Five rounds in five days: 44.0% → 90.4%, in-sample and unsubmitted</h3>
   <p class="fig-title">Figure · Pass@1 by version in build order; the champion line; the public board's top two</p>
   <div class="dia-frame">{% include diagrams/chart/dataagentbench-progression.svg %}</div>
   <ul>
     <li><b>What moved it?</b> Sonnet +16.6 pp, Opus +10.4 pp; rounds +13.4, +4.9, +1.3 pp. The model switches bought more than the rounds; the rounds made every miss a diff.</li>
     <li><b>The misses?</b> v1 rebuilt to SQL and scored under v0; v3 and v5 were beaten by the next step; v7 tied v6 and lost on SQL, 30 to 33.</li>
-    <li><b>Where does it sit?</b> Third on the public board (94.7% · 90.6% · 87.9%), 0.2 pp under second, on one trial where the board runs five. Pass@1 is the board's mean over 12 datasets, so it is not answers ÷ 54. Every top entry is tuned on the 54; so is this.</li>
+    <li><b>Is it on the board?</b> No. It is one trial where the board runs five, tuned on the same 54 questions it is scored on, and never submitted; the board lines are orientation, not a rank. Pass@1 is the board's mean over 12 datasets, so it is not answers ÷ 54. Every top entry is tuned on the 54; so is this.</li>
     <li><b>The skill?</b> Choosing the target, what the optimiser may see, what it may write, and the rule that decides.</li>
   </ul>
 </div>

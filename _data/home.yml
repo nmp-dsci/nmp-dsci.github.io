@@ -1,0 +1,22 @@
+# The home page's showreel slot. Until the cut exists the live site shows the
+# fallback still (D3): a real frame, never "coming soon".
+reel:
+  kind: loop
+  ratio: "21:9"
+  status: placeholder
+  alt: "A twelve-second cut of the work: the agent consoles, the scoreboards and the films the pipeline made"
+  label: "screen recordings"
+  brief: "A 12–15 s muted loop cut from the recordings already in the repos: Data Pilot answering, the Transcript RAG scoreboard, a gateway film, the DataAgentBench explorer. No code on screen, no voice."
+  spec: "21:9 · 12–15 s · ≤ 4 MB MP4 (H.264) + WebM (VP9) · poster AVIF ≤ 150 KB · ffmpeg from assets/media/src"
+  fallback: /assets/media/reel/still.webp
+  fallback_alt: "The Data Pilot landing page from its deployed build, beside the title frame of The Night Post, a film painted on a Mac by a local image model"
+  fallback_label: "a deployed build · a film made on the Mac"
+
+# The four articles the home row shows, one per track it can afford: a
+# curated start rather than "newest", because most articles share a date.
+# Every slug must exist in _articles/ (the lint's refs check reads this list).
+picks:
+  - convfinqa-seven-ways
+  - local-35b-on-a-mac
+  - agents-that-make-films
+  - data-pilot-six-layers

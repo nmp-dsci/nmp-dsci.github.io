@@ -1,0 +1,21 @@
+# The sixteen capabilities the author is scored against in ai-engineer-fit (private repo),
+# copied by name from the capability data in .lavish/s88_ai-engineer-year-review.html
+# (2026-12-26). An article's `capabilities:` lists ids from here; the lint checks they resolve,
+# and the skills matrix on /about/ is built from the articles that cite each one.
+# `gap` is set where the portfolio has no article that evidences the capability yet.
+C01: { name: Problem framing and business metric }
+C02: { name: Golden-set and training-data construction }
+C03: { name: Prompt and program optimisation }
+C04: { name: Model training and adaptation }
+C05: { name: Multimodal and document understanding }
+C06: { name: Classical ML and statistics }
+C07: { name: Agent architecture and tool use }
+C08: { name: Retrieval and grounding }
+C09: { name: Experimental rigour }
+C10: { name: Evaluation science }
+C11: { name: "Serving at scale: cache, route, queue" }
+C12: { name: "Deploy, CI/CD and IaC" }
+C13: { name: Observability and unit economics }
+C14: { name: Safety and guardrails }
+C15: { name: Operating history and feedback flywheel, gap: "No system has had outside users yet, so there is no feedback loop to show (s88)." }
+C16: { name: Public proof and communication, note: "This site is the evidence." }

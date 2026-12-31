@@ -39,6 +39,18 @@ contract: the practice front matter, `systems:` slugs that resolve to
 _projects/ files, `rubric:` keys that resolve in _data/rubric.yml, and the
 five-H2 spine.
 
+Articles (any file under _articles/) are one result each, on the article
+contract: a `track:` from _data/tracks.yml, `capabilities:` ids from
+_data/capabilities.yml, `repos:` ids from _data/repos.yml (and no link in the
+body to one that is private), exactly three `tldr` question-and-answer pairs,
+and a `numbers:` list in which every figure carries the file it came from. The
+body has no spine; every H2 and H3 must state a claim. Media slots follow D3: a
+placeholder says what goes there (`brief`, `spec`), and a ready slot's file exists.
+
+Claims (with --all) are the wordings the site has retracted: "unseen" for the
+split that chose the champion, "live on AWS" for a demo paused since October,
+"third on the" board for an unsubmitted run, and DESIGN.md's banned words.
+
 Deep pages (--deep, or any file under _deep/<project>/) are one system's
 setup in full, maintained every cycle: `project:` resolves to a case study
 that lists the page under `deep:` (the link runs both ways), `updated:` is a
@@ -134,6 +146,39 @@ DEEP_REQUIRED = ["title", "summary", "tldr", "kicker", "project", "rubric",
 DEEP_OPTIONAL = ["published", "layout", "permalink", "date", "tags", "featured", "order",
                  "headline", "outcome", "proof_line", "sections", "short"]
 DEEP_SPINE = ["Setup", "One cycle", "Gate & promote", "Cycle log", "What changed since"]
+
+# An article is one result, read from its headline, its three-line short version and its
+# first figure. The evidence table, the caveats box and the "what this shows" panel are
+# generated from front matter, so the front matter is where the numbers are checked.
+ARTICLE_REQUIRED = ["title", "track", "order", "date", "repos", "dek", "tldr",
+                    "capabilities", "shows", "numbers"]
+ARTICLE_OPTIONAL = ["published", "layout", "permalink", "updated", "media", "caveats", "card",
+                    # `projects` may be empty: an article can be about a repo with no case
+                    # study, and `repos` is the tie every article carries
+                    "projects",
+                    # `short` is the label the skills matrix prints; `feature` pins the index
+                    "short", "feature", "tags"]
+TLDR_ITEMS = 3
+TLDR_ANSWER_WORDS = 30
+ARTICLE_H2_WORDS = (4, 16)   # a claim needs a verb and an object; a scanned heading stays short
+MEDIA_KINDS = {"image", "loop", "film"}
+MEDIA_STATUSES = {"ready", "placeholder"}
+# A percentage, a multiplier or a currency amount in prose: the figures a reader would quote.
+BODY_FIGURE = re.compile(r"(?<![\w.])(?:\$\d[\d,]*(?:\.\d+)?|\d+(?:\.\d+)?(?:%|×| pp\b))")
+# Retracted wordings (V0 of .lavish/s13_portfolio-refactor-plan.html). Matched case-blind
+# on the rendered-source text of every published page, about.md and the site strapline.
+RETRACTED = {
+    r"\bunseen\b": "the 349-question split chose the champion — call it the gate split",
+    r"\bnever-seen\b": "the 349-question split chose the champion — call it the gate split",
+    r"\blive on aws\b": "the AWS demos are paused since 12 Oct 2026 — 'deployed to AWS'",
+    r"running on aws right now": "the AWS demos are paused since 12 Oct 2026",
+    r"walk straight into the live": "the AWS demos are paused since 12 Oct 2026",
+    r"\bthird on the\b": "an in-sample, unsubmitted run holds no board position",
+    r"\bseamless(?:ly)?\b": "DESIGN.md voice: a banned word",
+    r"\brobust(?:ly|ness)?\b": "DESIGN.md voice: a banned word",
+    r"\bcutting-edge\b": "DESIGN.md voice: a banned word",
+    r"\bleverag(?:e|es|ed|ing)\b": "DESIGN.md voice: a banned word",
+}
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A Liquid tag or output, as Jekyll would try to execute it.
 LIQUID_TAG = re.compile(r"\{%|\{\{")
@@ -428,7 +473,8 @@ def check_assertions(rep: Report, body: str, spine: list[str]) -> None:
 #   practice  one pattern across three systems, each section a mini-case,
 #             plus an evidence table where every count carries its command
 #   deep      the "in full" level — the page the other two link down to
-WORD_BUDGET = {"project": 1800, "practice": 2200, "deep": 2500, "page": 800}
+#   article   one result, read in a minute; the evidence table is generated
+WORD_BUDGET = {"project": 1800, "practice": 2200, "deep": 2500, "page": 800, "article": 1800}
 
 
 def check_budget(rep: Report, body: str, kind: str) -> None:
@@ -861,11 +907,25 @@ def lint_project(path: Path, repo: Path | None, why: str, no_net: bool) -> Repor
 
     # A bench system (production.live: false) is scored, not served: an empty
     # links.demo is not a missing claim there, and the layout renders no button.
+    # A paused system (production.paused: the date App Runner was paused to save
+    # cost, D4) is deployed but not serving: its demo URL would 404, so the link
+    # is dropped and the page shows the deployed build in screenshots instead.
     nested = dict(REQUIRED_NESTED)
-    if production.get("live") is False and is_empty(links.get("demo")):
+    paused = production.get("paused")
+    if is_empty(links.get("demo")) and (production.get("live") is False or paused):
         nested["links"] = [k for k in REQUIRED_NESTED["links"] if k != "demo"]
     check_schema(rep, fm, REQUIRED, OPTIONAL, nested)
-    if "demo" not in nested["links"]:
+    if paused is not None:
+        ok_date = bool(ISO_DATE.match(str(paused)))
+        rep.verdict(ok_date and production.get("live") is True and is_empty(links.get("demo")),
+                    f"paused: {paused} — deployed, not serving; no demo link is claimed",
+                    *([] if ok_date else [f"production.paused {paused!r} is not a YYYY-MM-DD date"]),
+                    *([] if production.get("live") is True else
+                      ["production.paused needs production.live: true — only a deployed system pauses"]),
+                    *([] if is_empty(links.get("demo")) else
+                      ["links.demo is set on a paused system — the URL answers 404 while paused"]),
+                    fail_msg="paused: inconsistent with live / links.demo")
+    elif "demo" not in nested["links"]:
         rep.ok("links.demo: none — production.live is false, so no URL is claimed")
     if "lead" in fm:
         # The only value is `metric`, and it needs a metric to lead with, or the
@@ -1040,6 +1100,242 @@ def lint_deep(path: Path) -> Report:
     return rep
 
 
+# --------------------------------------------------------------------- articles
+
+
+def check_article_refs(rep: Report, fm: dict) -> None:
+    tracks = {t.get("id") for t in (load_data("tracks.yml") or []) if isinstance(t, dict)}
+    caps = load_data("capabilities.yml") or {}
+    repos = load_data("repos.yml") or {}
+    faults = []
+    if fm.get("track") not in tracks:
+        faults.append(f"track: {fm.get('track')!r} is not an id in _data/tracks.yml")
+    faults += [f"capabilities: {c!r} is not in _data/capabilities.yml"
+               for c in (fm.get("capabilities") or []) if c not in caps]
+    faults += [f"repos: {r!r} is not in _data/repos.yml" for r in (fm.get("repos") or [])
+               if r not in repos]
+    faults += [f"projects: _projects/{p}.md not found" for p in (fm.get("projects") or [])
+               if not (SITE_ROOT / "_projects" / f"{p}.md").is_file()]
+    n = sum(len(fm.get(k) or []) for k in ("capabilities", "repos", "projects")) + 1
+    rep.verdict(not faults, f"refs: track, {n - 1} capability / repo / project ids resolve",
+                *faults, fail_msg="refs: an id does not resolve")
+
+
+def check_tldr(rep: Report, fm: dict) -> None:
+    items = fm.get("tldr")
+    faults = []
+    if not isinstance(items, list) or len(items) != TLDR_ITEMS:
+        faults.append(f"tldr: {len(items) if isinstance(items, list) else 0} items — "
+                      f"the short version is exactly {TLDR_ITEMS} question-and-answer pairs")
+        items = items if isinstance(items, list) else []
+    for i, item in enumerate(items, 1):
+        if not isinstance(item, dict) or is_empty(item.get("q")) or is_empty(item.get("a")):
+            faults.append(f"tldr[{i}]: needs both q and a")
+            continue
+        n = len(str(item["a"]).split())
+        if n > TLDR_ANSWER_WORDS:
+            faults.append(f"tldr[{i}]: the answer runs {n} words, over {TLDR_ANSWER_WORDS}")
+    rep.verdict(not faults, f"tldr: {len(items)} questions, each answered in "
+                f"≤ {TLDR_ANSWER_WORDS} words", *faults, fail_msg="tldr: not three short answers")
+
+
+def source_file(token: str) -> tuple[str, str]:
+    """'ConvFinQA-agent/README.md:314' → ('ConvFinQA-agent', 'README.md')."""
+    token = token.strip().split()[0] if token.strip() else ""
+    token = re.sub(r":\d+(?:[–-]\d+)?$", "", token)
+    head, _, tail = token.partition("/")
+    return head, tail
+
+
+def check_numbers(rep: Report, fm: dict, body: str) -> None:
+    """Every figure the article states carries its file, and the file is there."""
+    rows = fm.get("numbers") if isinstance(fm.get("numbers"), list) else []
+    faults, unchecked = [], []
+    for i, row in enumerate(rows, 1):
+        if not isinstance(row, dict) or is_empty(row.get("value")) or is_empty(row.get("source")):
+            faults.append(f"numbers[{i}]: needs a value and a source")
+            continue
+        repo_dir, path = source_file(str(row["source"]))
+        sibling = SITE_ROOT.parent / repo_dir
+        # A glob (`.lavish/s30_*.html`) cites a file whose name must not be
+        # published, such as one named for a person the page anonymises; it
+        # still has to match exactly one file.
+        def found(base: Path, rel_path: str) -> bool:
+            if any(ch in rel_path for ch in "*?["):
+                return len(glob.glob(str(base / rel_path))) == 1
+            return (base / rel_path).exists()
+        if repo_dir == SITE_ROOT.name or (SITE_ROOT / repo_dir).exists():
+            local = path if repo_dir == SITE_ROOT.name else f"{repo_dir}/{path}"
+            if not found(SITE_ROOT, local):
+                faults.append(f"numbers[{i}]: {row['source']} — not in this repo")
+        elif not sibling.is_dir():
+            unchecked.append(f"numbers[{i}]: {repo_dir}/ not checked out")
+        elif path and not found(sibling, path):
+            faults.append(f"numbers[{i}]: {row['source']} — no such file, or not exactly one, in ../{repo_dir}")
+    rep.verdict(bool(rows) and not faults,
+                f"numbers: {len(rows)} figures, each with a source file that exists",
+                *faults, *([] if rows else ["numbers: empty — the evidence table would be blank"]),
+                fail_msg="numbers: a figure has no file behind it")
+    if unchecked:
+        rep.skip("numbers: not checked — " + "; ".join(unchecked))
+    # Body figures that the evidence table does not list: a warning, because a
+    # number can be arithmetic on two listed ones (a difference, a ratio).
+    listed = " ".join(f"{r.get('value', '')} {r.get('n', '')} {r.get('caveat', '')}"
+                      for r in rows if isinstance(r, dict))
+    prose = HTML_COMMENT.sub("", re.sub(r"\{%.*?%\}", "", body, flags=re.S))
+    loose = sorted({m for m in BODY_FIGURE.findall(prose) if m not in listed})
+    if loose:
+        rep.warn(f"numbers: {len(loose)} figure(s) in the body are not in numbers:",
+                 ", ".join(loose[:12]) + (" …" if len(loose) > 12 else ""))
+
+
+def check_private_links(rep: Report, fm: dict, body: str) -> None:
+    repos = load_data("repos.yml") or {}
+    private = [k for k, v in repos.items() if isinstance(v, dict) and v.get("visibility") == "private"]
+    text = body + "\n" + yaml.safe_dump(fm, allow_unicode=True)
+    hits = [k for k in private if re.search(rf"github\.com/[\w.-]+/{re.escape(k)}\b", text, re.I)]
+    rep.verdict(not hits, f"private repos: {len(private)} known, none linked", *[
+        f"links to {k}, a private repo — summarise it, never link it (D5)" for k in hits],
+        fail_msg="private repos: a private repo is linked")
+
+
+def media_faults(where: str, slot: dict) -> list[str]:
+    faults = []
+    kind, status = slot.get("kind", "image"), slot.get("status", "ready")
+    if kind not in MEDIA_KINDS:
+        faults.append(f"{where}: kind {kind!r} is not one of {sorted(MEDIA_KINDS)}")
+    if status not in MEDIA_STATUSES:
+        faults.append(f"{where}: status {status!r} is not one of {sorted(MEDIA_STATUSES)}")
+    if status == "placeholder":
+        faults += [f"{where}: a placeholder says what goes there — {k} is empty"
+                   for k in ("brief", "spec") if is_empty(slot.get(k))]
+    elif is_empty(slot.get("src")):
+        faults.append(f"{where}: status ready with no src")
+    for key in ("src", "poster", "fallback", "webm", "captions"):
+        val = str(slot.get(key) or "")
+        if val.startswith("/") and not (SITE_ROOT / val.lstrip("/")).is_file():
+            if not (key == "src" and status == "placeholder"):
+                faults.append(f"{where}: {key} {val} does not exist")
+    return faults
+
+
+INCLUDE_MEDIA = re.compile(r"\{%-?\s*include\s+media\.html(.*?)-?%\}", re.S)
+INCLUDE_ARG = re.compile(r'(\w+)=(?:"([^"]*)"|\'([^\']*)\'|(\S+))')
+
+
+def check_media_slots(rep: Report, fm: dict, body: str) -> None:
+    """D3: a placeholder renders only in preview builds and must say exactly what goes
+    there; a ready slot's file exists; a fallback, if named, exists too."""
+    faults, n = [], 0
+    media = fm.get("media") if isinstance(fm.get("media"), dict) else {}
+    for name, slot in media.items():
+        if isinstance(slot, dict):
+            n += 1
+            faults += media_faults(f"media.{name}", slot)
+    for m in INCLUDE_MEDIA.finditer(body):
+        n += 1
+        args = {k: a or b or c for k, a, b, c in INCLUDE_ARG.findall(m.group(1))}
+        faults += media_faults(f"include media.html ({args.get('title', args.get('kind', '?'))[:40]})", args)
+    rep.verdict(not faults, f"media: {n} slot(s), each ready or a briefed placeholder",
+                *faults, fail_msg="media: a slot breaks D3")
+
+
+def check_article_headings(rep: Report, body: str) -> None:
+    """P1 with no spine: the whole H2 is the claim, measured whole."""
+    lo, hi = ARTICLE_H2_WORDS
+    titles = [h for h, _ in h2_sections(body)]
+    faults = []
+    for t in titles:
+        n = len(t.split())
+        if t.lower().rstrip(".") in TOPIC_LABELS or n < lo:
+            faults.append(f"## {t} names a topic — say what it proves")
+        elif n > hi:
+            faults.append(f"## {t[:50]}…: {n} words, and a scanned heading holds {hi}")
+    subs = h3_headings(body)
+    faults += [f"### {s} names a topic — say what it shows" for s in subs
+               if s.lower().rstrip(".") in TOPIC_LABELS or len(s.split()) < 3]
+    rep.verdict(bool(titles) and not faults,
+                f"assertions: {len(titles) + len(subs)} headings state a claim", *faults,
+                *([] if titles else ["no H2 at all — an article is a run of claims"]),
+                fail_msg="assertions: a heading names a topic instead of a claim")
+
+
+def lint_article(path: Path) -> Report:
+    rep = Report(rel(path) + "  (article)")
+    try:
+        fm, body = read_front_matter(path)
+    except (ValueError, yaml.YAMLError) as exc:
+        rep.bad("front matter does not parse", *str(exc).splitlines())
+        return rep
+    rep.ok("front matter parses")
+    check_schema(rep, fm, ARTICLE_REQUIRED, ARTICLE_OPTIONAL, {}, "the article schema")
+    check_article_refs(rep, fm)
+    check_tldr(rep, fm)
+    check_numbers(rep, fm, body)
+    check_private_links(rep, fm, body)
+    check_media_slots(rep, fm, body)
+    check_article_headings(rep, body)
+    check_fig_titles(rep, body)
+    check_charts(rep, body)
+    check_budget(rep, body, "article")
+    check_paragraphs(rep, body)
+    return rep
+
+
+def lint_claims(paths: list[Path]) -> Report:
+    """The retracted wordings, across every page a visitor can reach."""
+    rep = Report("claims  (retracted wordings, DESIGN.md voice)")
+    files = list(paths) + [SITE_ROOT / "about.md", SITE_ROOT / "_data" / "site.yml",
+                           SITE_ROOT / "_config.yml"]
+    files += sorted(p for p in SITE_ROOT.glob("_includes/**/*.html"))
+    files += sorted(p for p in SITE_ROOT.glob("_includes/diagrams/**/*.svg"))
+    files += sorted(p for p in SITE_ROOT.glob("_layouts/*.html"))
+    files += [SITE_ROOT / "articles.html", SITE_ROOT / "production.html"]
+    faults = []
+    for f in files:
+        if not f.is_file():
+            continue
+        text = f.read_text(encoding="utf-8")
+        if f.suffix == ".html" or f.suffix == ".svg":
+            text = re.sub(r"\{%-?\s*comment\s*-?%\}.*?\{%-?\s*endcomment\s*-?%\}", "", text, flags=re.S)
+            text = HTML_COMMENT.sub("", text)
+        if f.name == "_config.yml":   # only the description reaches a visitor
+            m = re.search(r"^description:(.*?)(?=^\S)", text, re.S | re.M)
+            text = m.group(1) if m else ""
+        for pat, why in RETRACTED.items():
+            for m in re.finditer(pat, text, re.I):
+                line = text[: m.start()].count("\n") + 1
+                faults.append(f"{rel(f)}:{line}: {m.group(0)!r} — {why}")
+    rep.verdict(not faults, f"claims: {len(files)} files, no retracted wording", *faults[:20],
+                fail_msg=f"claims: {len(faults)} retracted {plural(len(faults), 'wording')}")
+    return rep
+
+
+def lint_data_refs() -> Report:
+    """The home page's data files name articles and case studies by slug; a slug
+    that does not resolve drops a card or a link without any build error."""
+    rep = Report("data refs  (_data/home.yml picks, _data/work.yml tiles)")
+    articles = {p.stem for p in (SITE_ROOT / "_articles").glob("*.md") if is_published(p)}
+    projects = {p.stem for p in (SITE_ROOT / "_projects").glob("*.md") if is_published(p)}
+    faults, n = [], 0
+    for slug in (load_data("home.yml").get("picks") or []):
+        n += 1
+        if slug not in articles:
+            faults.append(f"home.yml picks: {slug} — no published article")
+    for t in (load_data("work.yml") or []):
+        if not isinstance(t, dict) or t.get("more"):
+            continue
+        n += 1
+        hub, lead = t.get("hub"), t.get("lead")
+        if hub and hub not in projects:
+            faults.append(f"work.yml {t.get('id')}: hub {hub} — no published case study")
+        if not hub and (not lead or lead not in articles):
+            faults.append(f"work.yml {t.get('id')}: lead {lead} — no published article, and no hub")
+    rep.verdict(not faults, f"data refs: {n} slugs, each resolves", *faults,
+                fail_msg=f"data refs: {len(faults)} unresolved {plural(len(faults), 'slug')}")
+    return rep
+
+
 # ------------------------------------------------------------------------ main
 
 
@@ -1109,7 +1405,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--practice", action="store_true", help="use the practice contract")
     parser.add_argument("--deep", action="store_true", help="use the deep-page contract")
     parser.add_argument("--all", action="store_true",
-                        help="every published project, practice and deep page")
+                        help="every published project, practice, deep page and article")
     parser.add_argument("--no-net", action="store_true", help="skip the live links.demo check")
     parser.add_argument("--quiet", action="store_true", help="only show ✗ and ~ lines")
     args = parser.parse_args(argv)
@@ -1119,12 +1415,15 @@ def main(argv: list[str] | None = None) -> int:
         for collection in ("_projects", "_practices"):
             targets += sorted(p for p in (SITE_ROOT / collection).glob("*.md") if is_published(p))
         targets += sorted(p for p in (SITE_ROOT / "_deep").glob("*/*.md") if is_published(p))
+        targets += sorted(p for p in (SITE_ROOT / "_articles").glob("*.md") if is_published(p))
     if not targets:
         parser.error("nothing to lint — pass a file or --all")
 
     reports = []
     if args.all:
         reports.append(lint_root_docs())
+        reports.append(lint_claims(targets))
+        reports.append(lint_data_refs())
     for path in targets:
         try:
             if not path.is_file():
@@ -1134,6 +1433,8 @@ def main(argv: list[str] | None = None) -> int:
                 reports.append(lint_practice(path))
             elif args.deep or path.resolve().parent.parent.name == "_deep":
                 reports.append(lint_deep(path))
+            elif path.resolve().parent.name == "_articles":
+                reports.append(lint_article(path))
             elif args.repo is not None and not args.all:
                 repo = args.repo.resolve()
                 reports.append(lint_project(
