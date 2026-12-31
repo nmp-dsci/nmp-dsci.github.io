@@ -3,38 +3,40 @@
    The single source of truth for colour, type, space, shape and motion.
    Nothing else in the stylesheet may declare a raw hex, px size or duration.
 
-   Light is the reference palette; dark redefines colour only. The theme follows
-   the operating system unless the visitor picks one, so both must be complete.
+   Dark is the reference palette (decision D2, .lavish/s13_portfolio-refactor-plan.html):
+   the site opens dark, and a visitor who picks light keeps it (localStorage, set by the
+   nav toggle). Light redefines colour only, so both must stay complete.
 
    Every text/surface pair that has to be legible is declared in the @contrast
-   lines at the bottom and verified in CI by scripts/contrast_audit.py.
+   lines at the bottom and verified in CI by scripts/contrast_audit.py, in both themes.
    ========================================================================== */
 
+/* @theme-base dark */
 :root{
-  color-scheme: light dark;
+  color-scheme: dark;
 
   /* ---- surfaces (60) ---------------------------------------------------- */
-  --bg:#F7F6F2;          /* paper — the page                                 */
-  --panel:#FFFFFF;       /* raised — cards, the reading rail                 */
-  --band:#EFEEE8;        /* recessed — alternating sections, figure frames   */
+  --bg:#0B0D0C;          /* the page                                         */
+  --panel:#131614;       /* raised — cards, tiles, the reading rail          */
+  --band:#101311;        /* recessed — alternating sections, figure frames   */
 
   /* ---- ink (30): four steps, each one a job ----------------------------- */
-  --ink:#1A1D1B;         /* headings, numbers                     15.7:1     */
-  --ink-2:#3B403D;       /* body prose                             9.8:1     */
-  --muted:#4A514D;       /* secondary prose, captions              7.5:1     */
-  --faint:#5C635E;       /* labels, metadata — the smallest text   5.7:1     */
+  --ink:#EEF1ED;         /* headings, numbers                                */
+  --ink-2:#C9CFCA;       /* body prose                                       */
+  --muted:#A6AFA9;       /* secondary prose, captions                        */
+  --faint:#929B95;       /* labels, metadata — the smallest text             */
 
   /* ---- rules: decorative vs meaningful ---------------------------------- */
-  --line:#DCDAD2;        /* hairlines between rows — decorative              */
-  --line-2:#C7C5BC;      /* card and input borders — decorative              */
-  --line-3:#8A8880;      /* borders that carry meaning (a "designed" cell)   */
+  --line:#222823;        /* hairlines between rows — decorative              */
+  --line-2:#323A34;      /* card and input borders — decorative              */
+  --line-3:#6F7B73;      /* borders that carry meaning (a "designed" cell)   */
 
   /* ---- accent (10): the action, and status ------------------------------ */
-  --accent:#0A6552;      /* primary action, links, "shipped"       6.5:1     */
-  --accent-ink:#FFFFFF;  /* text on the accent                     7.0:1     */
-  --accent-soft:#DFEFE8; /* accent-tinted fill                               */
-  --amber:#8A5006;       /* "partial" — the one warning colour     6.0:1     */
-  --amber-soft:#F6E6CF;
+  --accent:#5ED3B1;      /* primary action, links, "shipped"                 */
+  --accent-ink:#06120E;  /* text on the accent                               */
+  --accent-soft:#12302A; /* accent-tinted fill                               */
+  --amber:#E2A65B;       /* "partial", and a changed denominator             */
+  --amber-soft:#33250F;
 
   /* ---- type: one superfamily, three jobs -------------------------------- */
   --sans:'IBM Plex Sans','IBM Plex Sans Fallback',system-ui,-apple-system,sans-serif;
@@ -51,6 +53,7 @@
   --t4:2.197rem;   /* 35.2 — page h1 (inner pages)                           */
   --t5:2.75rem;    /* 44   — hero h1 small                                   */
   --t6:3.4rem;     /* 54.4 — hero h1 large                                   */
+  --t7:4.6rem;     /* 73.6 — the home hero only                              */
 
   --lh-body:1.6;
   --lh-snug:1.35;
@@ -63,51 +66,41 @@
   --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:128px;
   --sec-gap:var(--s9);   /* between major sections                           */
   --sec-pad:var(--s7);   /* inside a section                                 */
-  --gutter:var(--s5);    /* page edge                                        */
+  --gutter:var(--s6);    /* page edge                                        */
 
   /* ---- shape, elevation, motion ----------------------------------------- */
-  --r:10px;              /* one radius, everywhere                           */
-  --r-sm:6px;            /* chips and cells only                             */
-  --shadow:0 1px 2px rgb(20 25 22 / .05), 0 12px 28px -18px rgb(20 25 22 / .22);
-  --dur:300ms;
+  --r:14px;              /* one radius, everywhere                           */
+  --r-sm:8px;            /* chips and cells only                             */
+  --r-pill:999px;        /* buttons and filter chips                         */
+  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 12px 28px -18px rgb(0 0 0 / .65);
+  --dur:240ms;
   --ease:cubic-bezier(.2,.7,.2,1);
   --focus:var(--accent);
 
-  --w:1180px;            /* page max width                                   */
+  --w:1240px;            /* page max width                                   */
   --w-narrow:820px;      /* single-column reading pages                      */
+  --w-read:1080px;       /* an article: the column plus its wide figures     */
 }
 
-/* Dark: colour only. Every token here has a light counterpart above; anything
+/* Light: colour only. Every token here has a dark counterpart above; anything
    not redefined is inherited, which is what keeps the two themes in step. */
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#121614; --panel:#191E1B; --band:#161A18;
-    --ink:#E8EBE7; --ink-2:#C9CFC9; --muted:#AEB6B0; --faint:#98A09A;
-    --line:#28302B; --line-2:#3A443E; --line-3:#727E77;
-    --accent:#43C29A; --accent-ink:#0E1512; --accent-soft:#17382C;
-    --amber:#D99A4E; --amber-soft:#3A2A14;
-    --shadow:0 1px 2px rgb(0 0 0 / .4), 0 12px 28px -18px rgb(0 0 0 / .65);
-  }
-}
-
-/* The explicit choice wins in both directions. Declared as its own block (not
-   merged with the media query) so a visitor who picks dark on a light OS gets
-   the same palette the audit checks. */
-:root[data-theme="dark"]{
-  --bg:#121614; --panel:#191E1B; --band:#161A18;
-  --ink:#E8EBE7; --ink-2:#C9CFC9; --muted:#AEB6B0; --faint:#98A09A;
-  --line:#28302B; --line-2:#3A443E; --line-3:#727E77;
-  --accent:#43C29A; --accent-ink:#0E1512; --accent-soft:#17382C;
-  --amber:#D99A4E; --amber-soft:#3A2A14;
-  --shadow:0 1px 2px rgb(0 0 0 / .4), 0 12px 28px -18px rgb(0 0 0 / .65);
+:root[data-theme="light"]{
+  color-scheme: light;
+  --bg:#F7F6F2; --panel:#FFFFFF; --band:#EFEEE8;
+  --ink:#1A1D1B; --ink-2:#3B403D; --muted:#4A514D; --faint:#5C635E;
+  --line:#DCDAD2; --line-2:#C7C5BC; --line-3:#8A8880;
+  --accent:#0A6552; --accent-ink:#FFFFFF; --accent-soft:#DFEFE8;
+  --amber:#8A5006; --amber-soft:#F6E6CF;
+  --shadow:0 1px 2px rgb(20 25 22 / .05), 0 12px 28px -18px rgb(20 25 22 / .22);
 }
 
 /* Responsive: the scale and the rhythm both shrink; the measure does not. */
 @media (max-width:900px){
-  :root{ --sec-gap:var(--s8); --sec-pad:var(--s6); --t5:2.3rem; --t6:2.6rem; --t4:1.9rem; }
+  :root{ --sec-gap:var(--s8); --sec-pad:var(--s6); --t5:2.3rem; --t6:2.6rem; --t7:3.2rem; --t4:1.9rem;
+         --gutter:var(--s5); }
 }
 @media (max-width:560px){
-  :root{ --sec-gap:var(--s7); --sec-pad:var(--s5); --gutter:var(--s4); --t3:1.5rem; }
+  :root{ --sec-gap:var(--s7); --sec-pad:var(--s5); --gutter:var(--s4); --t3:1.5rem; --t7:2.55rem; }
 }
 
 /* Motion is an enhancement. Zeroing one token disables every transition. */

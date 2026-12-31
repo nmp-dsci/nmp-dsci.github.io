@@ -4,34 +4,32 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {%- comment -%}
-  The theme follows the operating system unless the visitor has chosen one.
-  This runs before first paint so there is no flash of the wrong palette; it
-  sets the attribute only for an explicit choice, letting the CSS
-  prefers-color-scheme block handle "system" on its own.
+  Dark is the default (D2). A visitor who picked light keeps it: this runs
+  before first paint, so there is no flash of the wrong palette.
 {%- endcomment -%}
 <script>
   (function(){
     try{
-      var t = localStorage.getItem('theme');
-      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      if (localStorage.getItem('theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
     }catch(e){}
   })();
 </script>
 {%- assign p_title = page.title | default: "" | strip -%}
-{%- assign p_desc  = page.summary | default: site.description -%}
+{%- assign p_desc  = page.summary | default: page.dek | default: site.description -%}
+{%- assign p_img   = page.og_image | default: '/assets/img/og-card.png' -%}
 <title>{% if p_title != "" %}{{ p_title }} · {{ site.data.site.name }}{% else %}{{ site.title }}{% endif %}</title>
 <meta name="description" content="{{ p_desc | strip_html | truncate: 300 | escape }}">
 <link rel="canonical" href="{{ page.url | absolute_url }}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{% if page.collection == 'articles' %}article{% else %}website{% endif %}">
 <meta property="og:site_name" content="{{ site.data.site.name }} — {{ site.data.site.role }}">
 <meta property="og:title" content="{% if p_title != '' %}{{ p_title }} · {{ site.data.site.name }}{% else %}{{ site.title }}{% endif %}">
 <meta property="og:description" content="{{ p_desc | strip_html | truncate: 300 | escape }}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
-<meta property="og:image" content="{{ '/assets/img/og-card.png' | absolute_url }}">
+<meta property="og:image" content="{{ p_img | absolute_url }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{% if p_title != '' %}{{ p_title }} · {{ site.data.site.name }}{% else %}{{ site.title }}{% endif %}">
 <meta name="twitter:description" content="{{ p_desc | strip_html | truncate: 300 | escape }}">
-<meta name="twitter:image" content="{{ '/assets/img/og-card.png' | absolute_url }}">
+<meta name="twitter:image" content="{{ p_img | absolute_url }}">
 
 <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/img/favicon/favicon-32x32.png' | relative_url }}">
 <link rel="icon" type="image/png" sizes="16x16" href="{{ '/assets/img/favicon/favicon-16x16.png' | relative_url }}">
@@ -65,6 +63,12 @@
 <link rel="stylesheet" href="{{ '/assets/css/fonts.css' | relative_url }}?v={{ av }}">
 <link rel="stylesheet" href="{{ '/assets/css/tokens.css' | relative_url }}?v={{ av }}">
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ av }}">
+{%- comment -%}
+  The media enhancer: plays loops only in view, gives each a pause button, holds
+  the poster under reduced motion and loads a film's player only on a click. The
+  page reads the same without it (DESIGN.md, the motion rule).
+{%- endcomment -%}
+<script src="{{ '/assets/js/media.js' | relative_url }}?v={{ av }}" defer></script>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-BG4T0343HQ"></script>
 <script>

@@ -1,8 +1,7 @@
 title: Nathan Phillips — Data Science & Gen AI
 description: >-
-  Data science and gen AI — three gen-AI systems live on AWS and one optimisation loop on a
-  public benchmark, each with evals in CI, guardrails between the model and the data,
-  per-request traces and cost caps.
+  Data science and AI engineering in Sydney: agents, evals, fine-tuning, RAG and local models,
+  each result written up with its baseline, its caveat and the file it came from.
 url: "https://nmp-dsci.github.io"
 baseurl: ""
 
@@ -19,6 +18,11 @@ collections:
   deep:
     output: true
     permalink: /projects/:path/
+  # Articles: one result each, grouped into the six tracks in _data/tracks.yml and
+  # indexed at /articles/. The front matter carries every number with its source.
+  articles:
+    output: true
+    permalink: /articles/:name/
 
 defaults:
   - scope:
@@ -36,6 +40,17 @@ defaults:
       type: deep
     values:
       layout: deep
+  - scope:
+      path: ""
+      type: articles
+    values:
+      layout: article
+
+# D3: a media slot whose status is `placeholder` renders as a labelled dashed box only
+# when this is true. The live site leaves it false, so a visitor sees the slot's fallback
+# still or nothing. Preview builds layer _config.preview.yml on top:
+#   jekyll build --config _config.yml,_config.preview.yml
+media_preview: false
 
 markdown: kramdown
 

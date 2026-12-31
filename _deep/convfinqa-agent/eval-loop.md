@@ -29,7 +29,7 @@ sections:
       One command runs an experiment; each step names the file it writes and the library doing the work.
   - n: 3
     summary: >-
-      The gate reads the fixed unseen split only, and promotes only on a cluster-corrected significant gain.
+      The gate reads the fixed gate split only, and promotes only on a cluster-corrected significant gain.
   - n: 4
     summary: >-
       Refusals and rollbacks are rows too, which is what makes the promotions mean anything.
@@ -38,7 +38,7 @@ sections:
       The protocol got stricter three times in four days, each change dated and attributable.
 ---
 
-## Setup — a fixed unseen split, drawn once and committed
+## Setup — a fixed gate split, drawn once and committed
 
 Four things exist before an experiment can run.
 
@@ -199,7 +199,7 @@ Newest first; protocol changes, not code changes.
 - **2026-09-03 · the significance rule** — net positive AND one-sided cluster-corrected McNemar p < 0.05 replaces "net positive with p recorded"; v3_1, v4, v5 rolled back to v2 at 17:18; v8 promoted at 19:33. `tracking/comparator.py::promotable_significant`.
 - **2026-09-03 · the campaign split** — `eval_loop_v2` extends v1 to 100 / 100 reports, holdout reserved, sized by power calculation. `evaluation/splits/eval_loop_v2.json`.
 - **2026-09-03 · teacher to Opus 5 on the Agent SDK** — from deepseek-v4-pro on pydantic-ai; subscription billing, `setting_sources=[]`, one structured call per case. `llm.py::LM_TEACHER_MODEL`.
-- **2026-09-02 · promotion evidence from the unseen split only** — the owner's rollback of v4; both gates refuse `--promote` on train CSVs since.
+- **2026-09-02 · promotion evidence from the gate split only** — the owner's rollback of v4; both gates refuse `--promote` on train CSVs since.
 - **2026-09-02 · net-positive rule with McNemar p replaces the flip veto** — itself replaced by the significance rule.
 
 Libraries:

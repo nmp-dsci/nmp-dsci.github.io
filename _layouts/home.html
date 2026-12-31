@@ -2,90 +2,86 @@
 layout: default
 ---
 {%- comment -%}
-  The systems the home page carries: live on AWS, or a bench — a system with no
-  public URL whose evidence is a benchmark run rather than a deployment. The same
-  `live or bench` query is in nav.html, footer.html, rubric-matrix.html and
-  next-system.html (DESIGN.md rule 17), and the counts below keep the "in
-  production on AWS" claim true by saying which is which.
+  The home page, Option A "Showreel" (decision D1). It answers one question in
+  the first five seconds — what has this person built — with media, then lets
+  the scanner go deeper: the work as a bento of tiles, the newest articles, the
+  six tracks they evidence, and the honest band that says what is paused and
+  what is private. The rubric matrix that used to fill this screen now lives at
+  /production/ (D9), one click away from every tile.
+
+  Data, not lists (DESIGN.md rule 17): tiles from _data/work.yml, counts and
+  links from the collections, the "updated" date from the newest article.
 {%- endcomment -%}
-{%- assign onaws = site.projects | where_exp: "p", "p.production.live == true" -%}
-{%- assign bench = site.projects | where_exp: "p", "p.production.bench == true" -%}
-{%- assign live = onaws | concat: bench | sort: "production.order" -%}
-{%- assign nsys = live.size -%}
-{%- assign naws = onaws.size -%}
-{%- assign nbench = nsys | minus: naws -%}
+{%- assign by_upd = site.articles | sort: "updated" -%}
+{%- assign newest = by_upd | last -%}
+{%- assign latest = site.articles | sort: "date" | reverse -%}
+{%- assign reel = site.data.home.reel -%}
 
-{%- comment -%}
-  The first viewport carries the claim on the left and the evidence on the
-  right. There is deliberately no strip of headline numbers: a benchmark figure
-  with no stakes is not a win, and proof reads better attached to the system it
-  describes (DESIGN.md, "never do this" #6).
-{%- endcomment -%}
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="label kick">{{ site.data.site.role }} · Sydney · {{ naws }} systems in production on AWS{% if nbench > 0 %} · {{ nbench }} on a public benchmark{% endif %}</p>
-      <h1>{{ site.data.site.tagline }}</h1>
-      <p class="dek">{{ site.data.site.strapline }}</p>
-      <div class="hero-cta">
-        <a class="btn" href="#work">See the {{ nsys }} systems ↓</a>
-        <a class="lnk" href="#rubric">What “production” means here</a>
-      </div>
-    </div>
-    {% include rubric-matrix.html %}
-  </div>
-</section>
-
-<section class="section-band" id="work" aria-labelledby="work-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="work-h">{% if naws == 3 %}Three{% elsif naws == 4 %}Four{% else %}{{ naws }}{% endif %} systems live on AWS{% if nbench == 1 %}, and one loop on a public benchmark{% elsif nbench > 1 %}, and {{ nbench }} loops on public benchmarks{% endif %}</h2>
-      <span class="aside">demo mode on every public URL — read-only, no keys, no inference</span>
-    </div>
-    <div class="systems">
-      {%- for p in live %}{% include system-row.html project=p %}{% endfor -%}
+<section class="hx" aria-labelledby="hx-h">
+  <div class="hx-inner">
+    <p class="label kick">{{ site.data.site.role }} · Sydney</p>
+    <h1 id="hx-h">{{ site.data.site.tagline }}</h1>
+    <p class="dek">{{ site.data.site.strapline }}</p>
+    <div class="hx-cta">
+      <a class="btn" href="#work">See the work ↓</a>
+      <a class="lnk" href="{{ '/articles/' | relative_url }}">Read the {{ site.articles.size }} article{% if site.articles.size != 1 %}s{% endif %} →</a>
+      {%- if newest %}<span class="hx-status"><i aria-hidden="true"></i>updated {{ newest.updated | date: "%-d %b %Y" }}</span>{% endif %}
     </div>
   </div>
 </section>
 
-<section class="section" id="rubric" aria-labelledby="rubric-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 id="rubric-h">What “production” means here</h2>
-      <a class="lnk aside" href="{{ '/practices/eval-loop/' | relative_url }}">the eval loop, in full →</a>
-    </div>
-    <p class="sec-lead">Nine things a gen-AI system needs before real users touch it. Every system
-      is scored against all nine, including the ones it does not have — a hollow dot with a reason
-      is worth more than a row of filled ones.</p>
-    {% include rubric-dims.html %}
+{%- if reel %}
+<div class="reel">
+  {%- include media.html kind=reel.kind src=reel.src webm=reel.webm poster=reel.poster ratio=reel.ratio alt=reel.alt
+      label=reel.label status=reel.status brief=reel.brief spec=reel.spec fallback=reel.fallback
+      fallback_alt=reel.fallback_alt fallback_label=reel.fallback_label bare=true eager=true -%}
+</div>
+{%- endif %}
 
-    <figure class="fig" style="margin-top:var(--s7)">
-      <p class="fig-title">Figure · the loop the nine dimensions have to keep turning</p>
-      <div class="dia-frame">{% include diagrams/rubric-loop.svg %}</div>
-      <figcaption><b>A version the gate refuses re-enters at diagnose, not at the user.</b>
-        Golden set → eval and judge → gate → ship → production → diagnose → next version. The nine
-        dimensions are the parts of this loop that have to exist before it can turn.</figcaption>
-    </figure>
+<section class="home-sec" id="work" aria-labelledby="work-h">
+  <div class="sec-head">
+    <h2 id="work-h">Every system here was scored, and each tile says by what</h2>
+    <p>The tile's number is the one the system was judged on. A case study sits behind each of the four larger systems; the rest open their lead article.</p>
+  </div>
+  <div class="bento">
+    {%- for t in site.data.work %}{% include tile.html t=t %}{% endfor %}
   </div>
 </section>
 
-<section class="section-band" id="scale" aria-labelledby="scale-h">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="scale-h">10 / 100 / 1,000 concurrent users</h2></div>
-    <p class="sec-lead">The same systems, one ladder. Only the first rung is deployed — the second is
-      sized from a measured queue experiment, the third is a design. Saying which is which is the point.</p>
-    {% include scale-ladder.html %}
+<section class="home-sec" id="articles" aria-labelledby="art-h">
+  <div class="sec-head">
+    <h2 id="art-h">{{ site.articles.size }} article{% if site.articles.size != 1 %}s{% endif %}, each opening on its result and its caveat</h2>
+    <a class="lnk aside" href="{{ '/articles/' | relative_url }}">All {{ site.articles.size }}, by track →</a>
+  </div>
+  <div class="acards">
+    {%- if site.data.home.picks %}
+    {%- for slug in site.data.home.picks limit:4 %}{% assign a = site.articles | where: "slug", slug | first %}{% if a %}{% include article-card.html a=a nochart=true %}{% endif %}{% endfor %}
+    {%- else %}
+    {%- for a in latest limit:4 %}{% include article-card.html a=a %}{% endfor %}
+    {%- endif %}
   </div>
 </section>
 
-<section class="section" id="practices" aria-labelledby="practices-h">
-  <div class="wrap">
-    <div class="sec-head"><h2 id="practices-h">How they were built</h2></div>
-    <p class="sec-lead">The parts that transfer to any gen-AI system, written up once instead of
-      once per system.</p>
-    {% include practice-list.html %}
+<section class="home-sec" id="proves" aria-labelledby="pv-h">
+  <div class="sec-head">
+    <h2 id="pv-h">Six tracks, and the articles that evidence each one</h2>
+    <a class="lnk aside" href="{{ '/about/' | relative_url }}#skills">The skills matrix →</a>
+  </div>
+  <div class="proves">
+    {%- for tr in site.data.tracks %}
+    {%- assign tn = site.articles | where: "track", tr.id | size %}
+    <a class="pv" href="{{ '/articles/' | relative_url }}#{{ tr.id }}">
+      <span class="n">{{ tn }} article{% if tn != 1 %}s{% endif %}</span>
+      <h3>{{ tr.label }}</h3>
+      <p>{{ tr.lead }}</p>
+    </a>
+    {%- endfor %}
   </div>
 </section>
 
-{%- if site.github.build_revision -%}{%- assign av = site.github.build_revision | slice: 0, 8 -%}{%- else -%}{%- assign av = site.time | date: "%Y%m%d%H%M%S" -%}{%- endif -%}
-<script src="{{ '/assets/js/reveal.js' | relative_url }}?v={{ av }}" defer></script>
+<div class="honest">
+  <div class="honest-inner">
+    <span class="chip">honest by default</span>
+    <p>The four AWS demos were paused on 12 Oct 2026, which took the account from $29.13 to $0.81 a month, so those systems show their deployed build in screenshots and recordings. Every number names the file it came from, private repos are summarised rather than linked, and the <a href="{{ '/production/' | relative_url }}">production rubric</a> scores what each system lacks as well as what it has.</p>
+  </div>
+</div>

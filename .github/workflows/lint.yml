@@ -6,7 +6,10 @@
 # nine rubric dimensions, statuses in the vocabulary, a reason on every row
 # that is not `shipped`, the seven H2s in order, the two diagrams, the three
 # card lines, one section summary per H2, no paragraph over 80 words and no
-# placeholder in `media:`.
+# placeholder in `media:`. Articles hold their own contract (three tldr answers,
+# assertion H2s, a source behind every number, no link to a private repo), and
+# two site-wide reports run with them: retracted wordings on every page a
+# visitor can reach, and the home page's data files naming only pages that exist.
 #
 # The second step is the other half of DESIGN.md §2: every text/surface pair
 # declared in the `@contrast` block of assets/css/tokens.css, resolved in both
@@ -34,9 +37,15 @@ on:
       - "_projects/**"
       - "_practices/**"
       - "_deep/**"
+      - "_articles/**"
       - "_data/**"
-      - "_includes/diagrams/**"
+      - "_includes/**"
+      - "_layouts/**"
       - "_templates/**"
+      - "about.md"
+      - "articles.html"
+      - "production.html"
+      - "_config.yml"
       - "assets/css/tokens.css"
       - "scripts/lint_case_study.py"
       - "scripts/contrast_audit.py"
@@ -47,8 +56,14 @@ on:
       - "_projects/**"
       - "_practices/**"
       - "_deep/**"
+      - "_articles/**"
       - "_data/**"
-      - "_includes/diagrams/**"
+      - "_includes/**"
+      - "_layouts/**"
+      - "about.md"
+      - "articles.html"
+      - "production.html"
+      - "_config.yml"
       - "assets/css/tokens.css"
       - "scripts/lint_case_study.py"
       - "scripts/contrast_audit.py"
@@ -67,7 +82,7 @@ jobs:
       # same command DESIGN.md documents. Both are pip installs, not new actions.
       - run: pip install --disable-pip-version-check pyyaml uv
 
-      - name: Lint every published case study and practice
+      - name: Lint every published case study, practice, deep page and article
         run: python scripts/lint_case_study.py --all --no-net
 
       - name: Audit token contrast in both themes

@@ -1,0 +1,39 @@
+{%- comment -%}
+  One bento tile from _data/work.yml. The link goes to the case study when the
+  tile has a hub, otherwise to its lead article; the article count is computed
+  from every article citing one of the tile's repos, so it cannot drift. The
+  stat sits on the picture, where a scanner looks first; on a chart tile it
+  stays in the kicker, because a chip would cover the axis.
+{%- endcomment -%}
+{%- assign t = include.t -%}
+{%- if t.more -%}
+<a class="tile t-more" href="{{ '/articles/' | relative_url }}">
+  <span class="big">+ {{ t.names.size }} more repos</span>
+  <p>{{ t.names | join: " · " }}</p>
+  <span class="lnk">All {{ site.articles.size }} articles →</span>
+</a>
+{%- else -%}
+{%- assign t_href = "" -%}
+{%- if t.hub -%}{%- assign hubp = site.projects | where: "slug", t.hub | first -%}{%- if hubp -%}{%- assign t_href = hubp.url -%}{%- endif -%}{%- endif -%}
+{%- if t_href == "" and t.lead -%}{%- assign leada = site.articles | where: "slug", t.lead | first -%}{%- if leada -%}{%- assign t_href = leada.url -%}{%- endif -%}{%- endif -%}
+{%- assign t_n = 0 -%}
+{%- for a in site.articles -%}{%- assign t_hit = false -%}{%- for r in t.repos -%}{%- if a.repos contains r -%}{%- assign t_hit = true -%}{%- endif -%}{%- endfor -%}{%- if t_hit -%}{%- assign t_n = t_n | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign t_priv = false -%}{%- for r in t.repos -%}{%- if site.data.repos[r].visibility == "private" -%}{%- assign t_priv = true -%}{%- endif -%}{%- endfor -%}
+{%- assign m = t.media -%}
+<a class="tile{% if t.size %} s-{{ t.size }}{% endif %}{% if m.kind == "loop" or m.kind == "film" %} t-loop{% endif %}{% if m.kind == "chart" %} t-chart{% endif %}" href="{{ t_href | relative_url }}">
+  <div class="tm">
+    {%- if m.kind == "chart" %}
+    <div class="dia-frame">{% include {{ m.chart }} %}</div>
+    {%- else %}
+    {%- include media.html kind=m.kind src=m.src poster=m.poster webm=m.webm ratio=m.ratio alt=m.alt label=m.label
+        status=m.status brief=m.brief spec=m.spec fallback=m.fallback fallback_alt=m.fallback_alt bare=true -%}
+    {%- if t.stat %}<span class="t-stat">{{ t.stat }}</span>{% endif %}
+    {%- endif %}
+  </div>
+  <div class="tc">
+    <p class="tk"><b>{{ t.name }}</b>{% if t.stat and m.kind == "chart" %}<span>{{ t.stat }}</span>{% endif %}{% if t_n > 0 %}<span>{{ t_n }} article{% if t_n != 1 %}s{% endif %}</span>{% endif %}{% if t_priv %}<span>private repo</span>{% endif %}</p>
+    <h3>{{ t.title }}</h3>
+    {%- if t.tags %}<p class="tt">{{ t.tags }}</p>{% endif %}
+  </div>
+</a>
+{%- endif -%}

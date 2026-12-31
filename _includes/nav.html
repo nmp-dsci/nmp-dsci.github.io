@@ -1,20 +1,20 @@
 {%- comment -%}
-  Logo left, links right, utility cluster last. "Case studies" is a native
-  <details> disclosure rather than a hand-rolled ARIA menu: the element gives us
-  keyboard support, the open/closed state and a working no-JavaScript fallback
-  for free. Its contents come from the same `where production.live` query the
-  home page uses, so the menu can never drift from #work and can never surface
-  an unpublished project. Under 820px the whole bar collapses to a sheet and the
-  panel renders inline and indented instead of floating.
+  Logo left, links right, utility cluster last. "Work" is a native <details>
+  disclosure rather than a hand-rolled ARIA menu: the element gives us keyboard
+  support, the open/closed state and a working no-JavaScript fallback for free.
+  Its contents come from the same `live or bench` query the home page and the
+  production page use, so the menu can never drift from them and can never
+  surface an unpublished project. Under 820px the bar collapses to a sheet.
 {%- endcomment -%}
 {%- assign onaws = site.projects | where_exp: "p", "p.production.live == true" -%}
 {%- assign bench = site.projects | where_exp: "p", "p.production.bench == true" -%}
 {%- assign live = onaws | concat: bench | sort: "production.order" -%}
+{%- assign here = page.url -%}
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="brand" href="{{ '/' | relative_url }}">
-      <b>{{ site.data.site.name | downcase | replace: " ", "" }}</b>
-      <span>{{ site.data.site.role | downcase }}</span>
+      <b>{{ site.data.site.name | downcase }}</b>
+      <span>/ {{ site.data.site.role | downcase }}</span>
     </a>
 
     <button class="icon-btn nav-toggle" id="nav-toggle" type="button"
@@ -23,25 +23,22 @@
     <nav class="nav-links" id="nav-links" aria-label="Primary">
       {%- if live.size > 0 %}
       <details class="nav-drop" id="nav-drop">
-        <summary>Case studies<i aria-hidden="true">▾</i></summary>
+        <summary>Work<i aria-hidden="true">▾</i></summary>
         <div class="nav-drop-panel">
           {%- for p in live %}
-          {%- assign p_scr = p.production.score | default: "" | strip -%}
-          {%- assign p_sub = p.headline | default: "" | strip_html | split: "," | first | strip -%}
+          {%- assign p_sub = p.headline | default: "" | strip_html | strip -%}
           <a href="{{ p.url | relative_url }}">
             <span><b>{{ p.title }}</b>{% if p_sub != "" %}<em>{{ p_sub }}</em>{% endif %}</span>
-            {%- if p_scr != "" %}<span class="nd-score">{{ p_scr | remove: " " }}</span>{% endif %}
+            <span class="nd-score">{% include sys-status.html p=p %}</span>
           </a>
           {%- endfor %}
-          <a class="nd-all" href="{{ '/#work' | relative_url }}">All {{ live.size }} systems, side by side ↓</a>
+          <a class="nd-all" href="{{ '/#work' | relative_url }}">Everything, with media ↓</a>
         </div>
       </details>
-      {%- else %}
-      <a href="{{ '/#work' | relative_url }}">Work</a>
       {%- endif %}
-      <a href="{{ '/#rubric' | relative_url }}">Rubric</a>
-      <a href="{{ '/#practices' | relative_url }}">Practices</a>
-      <a href="{{ '/about/' | relative_url }}">About</a>
+      <a href="{{ '/articles/' | relative_url }}"{% if here contains '/articles/' %} aria-current="page"{% endif %}>Articles</a>
+      <a href="{{ '/production/' | relative_url }}"{% if here == '/production/' %} aria-current="page"{% endif %}>Production</a>
+      <a href="{{ '/about/' | relative_url }}"{% if here == '/about/' %} aria-current="page"{% endif %}>About</a>
     </nav>
 
     <div class="nav-util">
@@ -52,7 +49,7 @@
          title="LinkedIn" aria-label="in — LinkedIn profile">in</a>
       {%- endif %}
       <button class="icon-btn" id="theme-toggle" type="button"
-              aria-label="Colour theme: following system">◐</button>
+              aria-label="Colour theme: dark. Switch to light.">☾</button>
     </div>
   </div>
 </header>
@@ -64,27 +61,24 @@
     var tgl  = document.getElementById('nav-toggle');
     var drop = document.getElementById('nav-drop');
 
-    /* Three states, in this order: system → light → dark. "System" stores
-       nothing, so a visitor who never touches this follows their OS forever. */
-    function state(){
-      var t = root.getAttribute('data-theme');
-      return (t === 'light' || t === 'dark') ? t : 'system';
-    }
+    /* Two states (D2): dark is the site's default and stores nothing; light is a
+       choice, remembered in localStorage and applied before first paint by the
+       snippet in default.html. */
+    function state(){ return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
     function paint(){
       var s = state();
-      btn.textContent = s === 'light' ? '☀' : s === 'dark' ? '☾' : '◐';
-      btn.setAttribute('aria-label', 'Colour theme: ' +
-        (s === 'system' ? 'following system' : s) + '. Click to change.');
+      btn.textContent = s === 'light' ? '☀' : '☾';
+      btn.setAttribute('aria-label', 'Colour theme: ' + s + '. Switch to ' +
+        (s === 'light' ? 'dark' : 'light') + '.');
     }
     btn.addEventListener('click', function(){
-      var next = { system:'light', light:'dark', dark:'system' }[state()];
+      var next = state() === 'light' ? 'dark' : 'light';
+      if (next === 'light') root.setAttribute('data-theme', 'light');
+      else root.removeAttribute('data-theme');
       try{
-        if (next === 'system'){ localStorage.removeItem('theme'); root.removeAttribute('data-theme'); }
-        else { localStorage.setItem('theme', next); root.setAttribute('data-theme', next); }
-      }catch(e){
-        if (next === 'system') root.removeAttribute('data-theme');
-        else root.setAttribute('data-theme', next);
-      }
+        if (next === 'light') localStorage.setItem('theme', 'light');
+        else localStorage.removeItem('theme');
+      }catch(e){}
       paint();
     });
     paint();

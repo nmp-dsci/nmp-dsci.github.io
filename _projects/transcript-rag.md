@@ -4,7 +4,7 @@ short: "RAG"   # the matrix column header on a phone
 summary: >-
   An evaluation-first RAG workbench over 102 YouTube transcripts: hybrid BM25 + dense retrieval,
   cross-encoder reranking and a Neo4j entity/claim graph, with four answer paths raced on one
-  chunk-labelled golden set. Live on AWS as a read-only workbench.
+  chunk-labelled golden set. Deployed to AWS as a read-only workbench, paused since October to save cost.
 tldr: >-
   RAG matches full-transcript answers at 6.1× fewer tokens — a chunk-labelled golden set, an 8-config ablation, a CI gate that re-scores every committed run.
 headline: "Retrieval you can <em>prove</em>, at 6.1× fewer tokens"
@@ -54,7 +54,7 @@ skills_detail:
 
 links:
   repo: https://github.com/nmp-dsci/transcript-rag-agent
-  demo: https://iibze7vuqr.ap-southeast-2.awsapprunner.com
+  demo: ""   # paused 2026-10-12 (nmp-central-ai/.lavish/s05_aws-pause-plan.html)
 
 media:
   walkthrough: /assets/video/transcript-rag/walkthrough.mp4
@@ -69,7 +69,8 @@ architecture:
   caption: "question → HyDE / multi-query → semantic + BM25 top-30 → RRF fusion → cross-encoder rerank → one of four answer paths, all graded on the same golden set"
 
 production:
-  live: true
+  live: true     # deployed to AWS: the stack exists and resumes with one command
+  paused: 2026-10-12 # App Runner paused 2026-10-12 to save cost; the walkthrough shows the deployed build
   order: 4
   surface: >-
     Read-only workbench: the corpus tree, the Retrieval Lab (semantic vs BM25 vs graph side by
@@ -148,7 +149,7 @@ production:
         the graph route decision, each retrieve/rerank/merge stage with the chunk ids it kept and
         the query it really searched for (a follow-up is rewritten), every LLM call with its model
         and elapsed time. It is saved with the history entry rather than session state, so it
-        survives a reload, is readable on the live demo under any recorded answer, and a run that
+        survives a reload, is readable on the deployed demo under any recorded answer, and a run that
         errors keeps whatever it had recorded. MLflow covers CLI runs; fleet health is one
         CloudWatch alarm on sustained 5xx — proportionate to one service, but no SLO dashboard.
       proof: "src/agents/models.py · src/chat/history.py · src/observability.py · infra/terraform/demo/main.tf"
@@ -194,9 +195,9 @@ transcript·lab answers the question demos skip: *which* retrieval configuration
 - **CI gate** — re-scores every committed run.
 - **The number** — RAG matches full-transcript prompting at **0.93 similarity for 6.1× fewer tokens**.
 
-The live deployment is the same app in demo mode: read-only, keyless, no inference.
+The deployed build is the same app in demo mode: read-only, keyless, no inference. It has been paused since 12 Oct 2026 to save cost; the walkthrough at the top of this page is a recording of it.
 
-- **Why no live LLM?** A no-login public app with a live LLM has an unbounded abuse bill; the evidence is the interesting surface.
+- **Why no LLM on the public URL?** A no-login public app with a live LLM has an unbounded abuse bill; the evidence is the interesting surface.
 
 | Surface | What a visitor sees |
 |---|---|
@@ -209,8 +210,7 @@ The live deployment is the same app in demo mode: read-only, keyless, no inferen
 
 No composer, no ingestion: every write is a 403.
 
-[Open the demo ↗](https://iibze7vuqr.ap-southeast-2.awsapprunner.com) ·
-[repo ↗](https://github.com/nmp-dsci/transcript-rag-agent)
+The repository is private, so this page summarises it rather than linking it; the demo is paused to save cost.
 
 <figure class="evidence">
   <img src="/assets/img/transcript-rag/demo-chat.png" alt="A recorded answer in the demo: single-hop RAG answer with timestamped citations, a token and latency strip, and a footer saying new questions are disabled" loading="lazy">
@@ -269,7 +269,7 @@ DeepSeek flash is the only remote dependency; embeddings and reranking are local
 [The eval loop →](/practices/eval-loop/)
 
 <figure class="evidence">
-  <img src="/assets/img/transcript-rag/demo-scoreboard.png" alt="The Scoreboard on the live demo: 20 of 20 questions judged under the RAGAS rubric, an efficiency panel ranking composite per 1k tokens, and warning banners about self-grading and a corpus mismatch" loading="lazy">
+  <img src="/assets/img/transcript-rag/demo-scoreboard.png" alt="The Scoreboard on the deployed demo: 20 of 20 questions judged under the RAGAS rubric, an efficiency panel ranking composite per 1k tokens, and warning banners about self-grading and a corpus mismatch" loading="lazy">
   <figcaption><strong>The Scoreboard argues against its own numbers.</strong> 20 of 20 judged, ranked by composite per 1k tokens, under two warnings it raises itself: self-graded, and scored on 71 videos. Source: <code>frontend/src/scoreboard/</code>, <code>evals/runs/matrix-20260809-071818-depth-v2.json</code>.</figcaption>
 </figure>
 
@@ -307,7 +307,7 @@ Every answer carries its own trace, built only from what the code measured:
 - **Query** — the one actually searched; a follow-up is rewritten, and a trace must show it.
 - **LLM calls** — each with model and elapsed time.
 - **Empty means unmeasured** — never a guess.
-- **Storage** — with the history entry, not session state; survives a reload, readable on the live demo.
+- **Storage** — with the history entry, not session state; survives a reload, readable on the deployed demo.
 - **MLflow** — instruments the CLI; the server never opens a run.
 
 Cost is the finding, not a footnote:

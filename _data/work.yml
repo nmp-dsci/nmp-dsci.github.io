@@ -1,0 +1,79 @@
+# The home page's bento grid, in reading order. A tile is presentation only: its link,
+# its article count and its "N articles" chip are computed from the collections
+# (_includes/tile.html), so nothing here duplicates a fact the articles already hold.
+#
+#   size    big (2×2) · wide (2×1) · tall (1×2) · strip (3×1) · omit for 1×1
+#   hub     a _projects slug: the tile links to the case study
+#   lead    an _articles slug: the tile links there when there is no hub
+#   repos   _data/repos.yml ids: an article citing any of them counts toward the tile
+#   media   kind chart (an include path) | image | loop, with media.html's fields;
+#           status placeholder + fallback follows D3 like every other slot
+- id: convfinqa
+  size: big
+  name: ConvFinQA
+  hub: convfinqa-agent
+  lead: convfinqa-seven-ways
+  repos: [ConvFinQA-agent]
+  stat: "90.8% · 317/349"
+  title: Seven ways to move one benchmark, and a local 35B model now ties the champion
+  tags: evals · prompt optimisation · SFT · DPO · local models
+  media: { kind: chart, chart: diagrams/chart/a01-ladder.svg }
+- id: data-pilot
+  size: wide
+  name: Data Pilot
+  hub: data-pilot
+  lead: data-pilot-six-layers
+  repos: [data-qa-agent]
+  stat: "9/9 rubric"
+  title: Governed NL→SQL on AWS, with six security layers and none of them a prompt
+  media: { kind: image, src: /assets/media/tiles/data-pilot.webp, alt: "The Data Pilot landing page from the deployed build: the demo entry card and what the agent does, from asking in plain English to a read-only SQL editor", label: "screenshot · deployed build" }
+- id: gateway
+  size: tall
+  name: nmp-ai-gateway
+  lead: local-model-gateway
+  repos: [nmp-ai-gateway]
+  stat: "8 models · 32 GB"
+  title: Eight models on one Mac, behind one local API
+  tags: chat · speech · duplex · image · video
+  media: { kind: loop, src: /assets/media/tiles/night-post.mp4, poster: /assets/media/tiles/night-post.webp, ratio: "4:5", alt: "The Night Post: a fox postman in the rain at night, painted locally by Qwen-Image and moved by Remotion", label: "painted on the Mac" }
+- id: transcript-rag
+  name: Transcript RAG
+  hub: transcript-rag
+  lead: transcript-rag-retrieval-race
+  repos: [transcript-rag-agent]
+  stat: "6.1× fewer tokens"
+  title: Matches full-transcript answers on a sixth of the tokens
+  media: { kind: image, src: /assets/media/tiles/transcript-rag.webp, alt: "The Transcript RAG scoreboard: twenty questions judged under the RAGAS rubric and an efficiency panel", label: "screenshot · deployed build" }
+- id: dataagentbench
+  name: DataAgentBench
+  hub: dataagentbench
+  lead: dataagentbench-five-rounds
+  repos: [DataAgentBench]
+  stat: "90.4% Pass@1 · in-sample"
+  title: Five optimiser rounds, scored on the SQL as well as the answer
+  media: { kind: image, src: /assets/media/tiles/dataagentbench.webp, alt: "The DataAgentBench explorer comparing the agent's SQL with a hand-written golden statement for the same question", label: "screenshot · local explorer" }
+- id: central
+  name: nmp-central-ai
+  lead: central-platform
+  repos: [nmp-central-ai]
+  stat: "11 of 13 on one MLflow"
+  title: One MLflow, one Postgres and one look for every project
+  media: { kind: chart, chart: diagrams/chart/a17-shared.svg }
+- id: reels
+  name: reels-agent
+  lead: agents-that-make-films
+  repos: [reels-agent]
+  stat: "10/10 on the first try"
+  title: Agents that make films, with a judge at every step
+  media: { kind: loop, src: /assets/media/tiles/explainer.mp4, poster: /assets/media/tiles/explainer.webp, alt: "A frame of a 63-second film a coding agent made in Remotion from a production review: fifteen systems sorting into four strong, nine partly built and two skipped", label: "made by a coding agent" }
+- id: tau
+  size: strip
+  name: tau2-loop · tau-telecom-sft
+  lead: tau2-leakage-post-mortem
+  repos: [tau2-loop, tau-telecom-sft]
+  stat: "6 → 17 of 40"
+  title: Policy agents on τ²-bench, a leak found and owned, and a fine-tuned 4B
+  media: { kind: image, src: /assets/media/tiles/tau2.webp, alt: "The tau2-loop Agent tab replaying a banking conversation: the orchestrator, the user simulator and each tool call", label: "screenshot · local console" }
+- id: more
+  more: true
+  names: [DABStep, ViDoRe, finance-rag-sft, rotation-tracker, market-getdata, value-invest-agent]

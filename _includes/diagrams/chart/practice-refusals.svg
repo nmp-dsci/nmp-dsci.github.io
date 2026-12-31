@@ -1,7 +1,7 @@
 <svg class="dia" viewBox="0 0 240 132" role="img"
      aria-label="What each system's loop refused: ConvFinQA rejected seven of nine gate verdicts and rolled back three earlier champions; Transcript RAG shipped one of eight ablation configurations; Data Pilot shipped two of three eval cycles and holds thirty of thirty-two golden cases in draft.">
   <title>A loop earns its keep by refusing, not by promoting</title>
-  <g><title>ConvFinQA Agent · nine gate verdicts on the same 349 unseen questions · two promoted, seven rejected, and three earlier champions un-promoted on 2026-09-03 when the rule got stricter</title>
+  <g><title>ConvFinQA Agent · nine gate verdicts on the same 349 gate-split questions · two promoted, seven rejected, and three earlier champions un-promoted on 2026-09-03 when the rule got stricter</title>
     <text class="tx k" x="4" y="18" style="text-anchor:start">ConvFinQA</text>
     <rect class="bar pro" x="4" y="24" width="50" height="14" rx="3"/>
     <rect class="bar" x="56" y="24" width="180" height="14" rx="3"/>

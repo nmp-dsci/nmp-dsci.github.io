@@ -1,0 +1,83 @@
+---
+layout: default
+title: Production
+permalink: /production/
+summary: >-
+  Nine things a gen-AI system needs before real users touch it, and four systems scored on all
+  nine, gaps included: three deployed to AWS and paused to save cost, one loop on a public benchmark.
+---
+{%- comment -%}
+  The rubric's own page (decision D9). It used to fill the home page's first
+  screen; the home page now leads with the work itself and links here. The
+  sections are the same includes the old home page used, so the matrix, the
+  scorecards and the ladder are still computed from each case study's front
+  matter and nothing is restated by hand (DESIGN.md rule 17).
+{%- endcomment -%}
+{%- assign onaws = site.projects | where_exp: "p", "p.production.live == true" -%}
+{%- assign bench = site.projects | where_exp: "p", "p.production.bench == true" -%}
+{%- assign live = onaws | concat: bench | sort: "production.order" -%}
+{%- assign naws = onaws.size -%}
+{%- assign nbench = live.size | minus: naws -%}
+{%- assign ndim = site.data.rubric.dimensions | size -%}
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="label kick">Production · {{ live.size }} systems × {{ ndim }} dimensions</p>
+      <h1>Every system scored on all nine, <em>gaps included</em>.</h1>
+      <p class="dek">Nine things a gen-AI system needs before real users touch it. A hollow dot with a reason is worth more than a row of filled ones, so every gap says why it is open.</p>
+      <div class="hero-cta">
+        <a class="btn" href="#work">See the {{ live.size }} scorecards ↓</a>
+        <a class="lnk" href="#rubric">The nine dimensions</a>
+      </div>
+    </div>
+    {% include rubric-matrix.html %}
+  </div>
+</section>
+
+<section class="section-band" id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="work-h">{% if naws == 3 %}Three{% else %}{{ naws }}{% endif %} systems deployed to AWS{% if nbench == 1 %}, and one loop on a public benchmark{% elsif nbench > 1 %}, and {{ nbench }} benchmark loops{% endif %}</h2>
+      <span class="aside">demo mode on every deployed URL — read-only, no keys, no inference · paused since 12 Oct 2026 to save cost</span>
+    </div>
+    <div class="systems">
+      {%- for p in live %}{% include system-row.html project=p %}{% endfor -%}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rubric" aria-labelledby="rubric-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="rubric-h">Nine dimensions, and every system is scored on all of them</h2>
+      <a class="lnk aside" href="{{ '/practices/eval-loop/' | relative_url }}">the eval loop, in full →</a>
+    </div>
+    <p class="sec-lead">Each one is a part of the loop below that has to exist before the loop can turn.</p>
+    {% include rubric-dims.html %}
+    <figure class="fig" style="margin-top:var(--s7)">
+      <p class="fig-title">Figure · the loop the nine dimensions have to keep turning</p>
+      <div class="dia-frame">{% include diagrams/rubric-loop.svg %}</div>
+      <figcaption><b>A version the gate refuses re-enters at diagnose, not at the user.</b>
+        Golden set → eval and judge → gate → ship → production → diagnose → next version.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section-band" id="scale" aria-labelledby="scale-h">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="scale-h">Only the first of three user rungs is deployed</h2></div>
+    <p class="sec-lead">The same systems at 10 / 100 / 1,000 concurrent users. The first rung was deployed, the second is sized from a measured queue experiment, the third is a design. Saying which is which is the point.</p>
+    {% include scale-ladder.html %}
+  </div>
+</section>
+
+<section class="section" id="practices" aria-labelledby="practices-h">
+  <div class="wrap">
+    <div class="sec-head"><h2 id="practices-h">Three practices that transfer to any gen-AI system</h2></div>
+    <p class="sec-lead">Written up once instead of once per system.</p>
+    {% include practice-list.html %}
+  </div>
+</section>
+{%- if site.github.build_revision -%}{%- assign av = site.github.build_revision | slice: 0, 8 -%}{%- else -%}{%- assign av = site.time | date: "%Y%m%d%H%M%S" -%}{%- endif -%}
+<script src="{{ '/assets/js/reveal.js' | relative_url }}?v={{ av }}" defer></script>

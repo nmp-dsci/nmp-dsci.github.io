@@ -1,0 +1,27 @@
+# The six article tracks, in the order the articles index and the home page show them.
+# An article names one id in its `track:`; scripts/lint_case_study.py checks it resolves here.
+# `lead` is the one-line claim the track makes; `proves` names the capabilities it evidences.
+- id: evals
+  label: Evals & optimisation
+  short: Evals
+  lead: Promote on significance, not on a better number.
+- id: train
+  label: Fine-tuning & local models
+  short: Fine-tuning
+  lead: SFT, DPO and a local 35B, each scored on the same questions as the model it replaces.
+- id: rag
+  label: Retrieval & agents
+  short: RAG & agents
+  lead: Retrieval you can prove, and agents that cite their source.
+- id: prod
+  label: Production
+  short: Production
+  lead: Guardrails that are not prompts, and capacity sized from a forecast made first.
+- id: plat
+  label: Platform & ways of working
+  short: Platform
+  lead: One platform for every project, and coding agents with the design kept human.
+- id: mm
+  label: Multimodal & media
+  short: Multimodal
+  lead: Speech, pictures and film on one Mac, with an automatic check at every step.

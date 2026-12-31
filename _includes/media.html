@@ -1,0 +1,88 @@
+{%- comment -%}
+  One media slot: an image, a muted loop, a film or a placeholder for one.
+
+    {% include media.html kind="image|loop|film" src="/assets/media/…" poster="…"
+       ratio="16:9" alt="…" title="…" caption="…" label="screen recording"
+       status="ready|placeholder" brief="…" spec="…"
+       fallback="/assets/img/…" fallback_alt="…" fallback_caption="…"
+       source="repo/path or 'illustration'" bare=true eager=true fit="contain" %}
+
+  The rule (decision D3, DESIGN.md rule 5 as rewritten):
+    status ready        → the media itself
+    placeholder, preview build (site.media_preview) → a labelled dashed slot that
+                          says exactly what goes there
+    placeholder, live build, fallback set → the fallback still, with its own alt
+                          and caption — never "coming soon"
+    placeholder, live build, no fallback → nothing at all, title and caption
+                          included; the chart beside it still carries the claim
+
+  `label` says what the media is: "screen recording", "made by the pipeline",
+  "illustration". A generated picture is the work or decoration, never a
+  stand-in for a result (DESIGN.md, the generated-media rule).
+
+  `bare` drops the <figure>, title and caption — for the home tiles, where the
+  tile itself is the caption. Loops are enhanced by assets/js/media.js; without
+  it the poster shows and nothing else changes.
+{%- endcomment -%}
+{%- assign m_kind   = include.kind   | default: "image" -%}
+{%- assign m_status = include.status | default: "ready" -%}
+{%- assign m_src    = include.src    | default: "" | strip -%}
+{%- assign m_poster = include.poster | default: "" | strip -%}
+{%- assign m_fb     = include.fallback | default: "" | strip -%}
+{%- assign m_ratio  = include.ratio  | default: "16:9" | replace: ":", " / " -%}
+{%- assign m_alt    = include.alt    | default: "" -%}
+{%- assign m_title  = include.title  | default: "" -%}
+{%- assign m_cap    = include.caption | default: "" -%}
+{%- assign m_label  = include.label  | default: "" -%}
+{%- assign m_fit    = include.fit    | default: "cover" -%}
+{%- assign m_mode   = "none" -%}
+{%- if m_status == "placeholder" -%}
+  {%- if site.media_preview -%}{%- assign m_mode = "slot" -%}
+  {%- elsif m_fb != "" -%}{%- assign m_mode = "fallback" -%}
+    {%- assign m_alt = include.fallback_alt | default: m_alt -%}
+    {%- assign m_cap = include.fallback_caption | default: "" -%}
+    {%- assign m_label = include.fallback_label | default: "" -%}
+  {%- endif -%}
+{%- elsif m_src != "" -%}{%- assign m_mode = m_kind -%}
+{%- endif -%}
+{%- if m_mode != "none" -%}
+{%- capture m_box -%}
+<div class="media m-{{ m_mode }}{% if m_fit == 'contain' %} m-contain{% endif %}{% if include.class %} {{ include.class }}{% endif %}" style="--ratio:{{ m_ratio }}" data-media="{{ m_mode }}">
+  {%- case m_mode -%}
+  {%- when "slot" %}
+  <div class="ph-in">
+    <span class="ph-kind{% if m_kind == 'image' %} ph-img{% endif %}">{{ m_kind }} · {{ include.ratio | default: "16:9" }}{% if m_label != "" %} · {{ m_label }}{% endif %}</span>
+    {%- if include.brief %}<span class="ph-brief">{{ include.brief }}</span>{% endif %}
+    {%- if include.spec %}<span class="ph-spec">{{ include.spec }}</span>{% endif %}
+    <span class="ph-tag">placeholder · preview builds only{% if m_fb != "" %} · the live site shows the fallback still{% endif %}</span>
+  </div>
+  {%- when "fallback" %}
+  <img src="{{ m_fb | relative_url }}" alt="{{ m_alt | escape }}"{% if include.eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+  {%- when "image" %}
+  <img src="{{ m_src | relative_url }}" alt="{{ m_alt | escape }}"{% if include.eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">
+  {%- when "loop" %}
+  {%- assign m_webm = include.webm | default: "" -%}
+  <video muted loop playsinline preload="none"{% if m_poster != "" %} poster="{{ m_poster | relative_url }}"{% endif %} aria-label="{{ m_alt | escape }}" data-loop>
+    {%- if m_webm != "" %}<source src="{{ m_webm | relative_url }}" type="video/webm">{% endif %}
+    <source src="{{ m_src | relative_url }}" type="video/mp4">
+  </video>
+  <button class="m-ctl" type="button" data-loop-ctl hidden aria-label="Pause the loop">❚❚</button>
+  {%- when "film" %}
+  {%- if m_poster != "" %}<img src="{{ m_poster | relative_url }}" alt="" loading="lazy" decoding="async">{% endif %}
+  <a class="m-play" href="{{ m_src | relative_url }}" data-film{% if include.captions %} data-captions="{{ include.captions | relative_url }}"{% endif %}>
+    <span aria-hidden="true">▶</span> Play the film{% if include.duration %} · {{ include.duration }}{% endif %}<span class="sr-only">: {{ m_alt }}</span>
+  </a>
+  {%- endcase %}
+  {%- if m_label != "" and m_mode != "slot" %}<span class="m-label">{{ m_label }}</span>{% endif %}
+</div>
+{%- endcapture -%}
+{%- if include.bare -%}
+{{ m_box }}
+{%- else -%}
+<figure class="fig fig-media">
+  {%- if m_title != "" %}<p class="fig-title">{{ m_title }}</p>{% endif %}
+  {{ m_box }}
+  {%- if m_cap != "" %}<figcaption>{{ m_cap }}</figcaption>{% endif %}
+</figure>
+{%- endif -%}
+{%- endif -%}

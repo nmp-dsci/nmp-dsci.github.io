@@ -1,0 +1,70 @@
+---
+layout: default
+title: Articles
+permalink: /articles/
+summary: >-
+  Write-ups of AI engineering work, one result each, grouped into six tracks: evals, fine-tuning
+  and local models, retrieval and agents, production, platform, and multimodal.
+---
+{%- comment -%}
+  The article index, Option B's track layout (decision D1): one feature, then
+  every article grouped by the six tracks in _data/tracks.yml, in each track's
+  `order`. Counts and cards are computed from the collection.
+{%- endcomment -%}
+{%- assign feat = site.articles | where: "feature", true | first -%}
+{%- unless feat -%}{%- assign feat = site.articles | sort: "order" | first -%}{%- endunless -%}
+
+<header class="ix-head">
+  <p class="label kick">Articles · {{ site.articles.size }} across {{ site.data.tracks.size }} tracks</p>
+  <h1>One result per article, with its file and its caveat</h1>
+  <p class="dek">Each opens on what happened and what it is out of, shows the figure that proves it, and ends with every number on the page beside the file it came from. Private repos are summarised, never linked.</p>
+  <nav class="ix-jump" aria-label="Tracks">
+    {%- for tr in site.data.tracks %}
+    {%- assign tn = site.articles | where: "track", tr.id | size %}
+    <a href="#{{ tr.id }}">{{ tr.short }} · {{ tn }}</a>
+    {%- endfor %}
+  </nav>
+</header>
+
+{%- if feat %}
+{%- assign ftr = site.data.tracks | where: "id", feat.track | first %}
+<section class="ix-feature" aria-label="Start here">
+  <a href="{{ feat.url | relative_url }}">
+    {%- assign fh = feat.media.hero -%}
+    {%- if feat.card.chart %}
+    <div class="dia-frame">{% include {{ feat.card.chart }} %}</div>
+    {%- elsif fh and fh.status != "placeholder" and fh.kind == "image" %}
+    {%- include media.html kind="image" src=fh.src alt=fh.alt ratio="16:9" bare=true -%}
+    {%- elsif fh and fh.poster and fh.status != "placeholder" %}
+    {%- include media.html kind="image" src=fh.poster alt=fh.alt ratio="16:9" bare=true -%}
+    {%- else %}
+    <div class="ac-cover"><span class="ac-num">{{ feat.card.stat }}<small>{{ feat.card.stat_label }}</small></span></div>
+    {%- endif %}
+    <div>
+      <p class="label">Start here · {{ ftr.label }}</p>
+      <h2>{{ feat.title }}</h2>
+      <p>{{ feat.dek }}</p>
+      <span class="lnk">Read it →</span>
+    </div>
+  </a>
+</section>
+{%- endif %}
+
+{%- for tr in site.data.tracks %}
+{%- assign arts = site.articles | where: "track", tr.id | sort: "order" %}
+<section class="ix-track" id="{{ tr.id }}" aria-labelledby="{{ tr.id }}-h">
+  <div class="sec-head">
+    <div>
+      <p class="label">{{ tr.label }} · {{ arts.size }} article{% if arts.size != 1 %}s{% endif %}</p>
+      <h2 id="{{ tr.id }}-h">{{ tr.lead }}</h2>
+    </div>
+  </div>
+  {%- if arts.size > 0 %}
+  <div class="acards">
+    {%- for a in arts %}{% if a.url == feat.url %}{% include article-card.html a=a dek=true nochart=true %}{% else %}{% include article-card.html a=a dek=true %}{% endif %}{% endfor %}
+  </div>
+  {%- else %}
+  <p class="sec-lead">No article in this track yet.</p>
+  {%- endif %}
+</section>
+{%- endfor %}

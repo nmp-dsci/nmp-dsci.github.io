@@ -24,7 +24,8 @@
   <div class="sys-body">
     <div class="sys-top">
       <h3><a href="{{ p.url | relative_url }}">{{ p.title }}</a></h3>
-      {%- if p.production.live %}<span class="live">live</span>{% elsif p.production.bench %}<span class="live bench">bench</span>{% endif -%}
+      {%- assign p_st = "" -%}{%- capture p_st %}{% include sys-status.html p=p %}{% endcapture -%}
+      {%- if p_st != "" %}<span class="live{% if p_st != 'live' %} bench{% endif %}">{{ p_st }}</span>{% endif -%}
     </div>
 
     <p class="sys-out">{{ c_out }}</p>
@@ -58,7 +59,7 @@
 
     {%- if c_surf != "" or c_topo != "" %}
     <details class="sys-more">
-      <summary>{% if p.production.live %}What you can actually do in the demo{% else %}What the explorer shows, locally{% endif %}</summary>
+      <summary>{% if p.production.live and p.production.paused %}What the demo does when it runs{% elsif p.production.live %}What you can actually do in the demo{% else %}What the explorer shows, locally{% endif %}</summary>
       <dl class="sys-facts">
         {%- if c_surf != "" %}
         <dt>{% if p.production.live %}Demo{% else %}Explorer{% endif %}</dt><dd>{{ c_surf }}</dd>

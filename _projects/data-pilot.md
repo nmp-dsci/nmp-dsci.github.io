@@ -3,9 +3,8 @@ title: Data Pilot
 short: "Pilot"   # the matrix column header on a phone
 summary: >-
   A conversational data agent over ~3.2M rows of NSW property data: plain English in,
-  governed SQL, a chart and a written report out, over only the rows you may see. A
-  walk-in demo on AWS, with Explore and the SQL editor live against the real marts and
-  chat replaying recorded agent runs.
+  governed SQL, a chart and a written report out, over only the rows you may see. Deployed
+  to AWS as a walk-in demo, with its backend paused since October to save cost.
 tldr: >-
   Governed NL→SQL in production: Postgres RLS and an sqlglot AST guard decide what the model may touch; merging to main deploys the stack under GitHub OIDC, no stored keys.
 headline: "<em>Governed</em> NL→SQL in production"
@@ -55,7 +54,7 @@ skills_detail:
 
 links:
   repo: https://github.com/nmp-dsci/data-qa-agent
-  demo: https://deqfc8b0u8s64.cloudfront.net
+  demo: ""   # backend paused 2026-10-12; the CloudFront shell still loads but cannot answer
 
 media:
   walkthrough: ""
@@ -70,7 +69,8 @@ architecture:
   caption: "question → pydantic-ai loop → AST guard → governed SELECT under RLS → WASM sandbox → typed report"
 
 production:
-  live: true
+  live: true     # deployed to AWS: the stack exists and resumes with one command
+  paused: 2026-10-12 # App Runner backend paused 2026-10-12 to save cost
   order: 3
   surface: >-
     No login, no sign-up: Explore and the SQL editor run live against the real marts; chat
@@ -201,19 +201,19 @@ Ask in plain English over ~3.2M NSW sales and rental-bond rows; get a chart, a w
 - **After** — every answer carries its SQL: checked, not believed.
 - **Five front doors** — web app, key-authenticated webhook, Slack slash command, @mention bot, MCP server; one `run_question()` path, one set of caps, one audit trail.
 
-Demo mode is a decision, not a limitation:
+Demo mode is a decision, not a limitation. The backend has been paused since 12 Oct 2026 to save cost, so the screenshots below are the deployed build:
 
 - **Why?** A no-login app with a live LLM has an unbounded abuse bill.
 - **Replayed** — the LLM surfaces play eight recorded agent runs.
-- **Live** — Explore, the SQL editor and the governed executor, against the real marts.
+- **Against the real marts** — Explore, the SQL editor and the governed executor, while the backend runs.
 - **Caching** makes "no login" affordable at all.
 
 <figure class="evidence">
   <img src="/assets/img/data-pilot/demo-landing.png" alt="The Data Pilot demo entry screen: an RLS ACTIVE / AUDIT ON status rail, a portfolio demo panel with WAREHOUSE LIVE, AGENT REPLAYS RECORDED RUNS and NO ACCOUNT NEEDED chips, and four panels describing what the product does" loading="lazy">
-  <figcaption><b>The demo declares its split at the front door.</b> Source: the entry screen of the live demo, <code>deqfc8b0u8s64.cloudfront.net</code>.</figcaption>
+  <figcaption><b>The demo declares its split at the front door.</b> Source: the entry screen of the deployed demo.</figcaption>
 </figure>
 
-[Open the live demo ↗](https://deqfc8b0u8s64.cloudfront.net) · [Repository ↗](https://github.com/nmp-dsci/data-qa-agent)
+[Repository ↗](https://github.com/nmp-dsci/data-qa-agent) · demo backend paused since 12 Oct 2026 to save cost
 
 ## 2 · Agent architecture — the model never touches the database
 
@@ -235,7 +235,7 @@ Three model backends behind one abstraction:
 
 <figure class="evidence">
   <img src="/assets/img/data-pilot/chat-report-light.png" alt="Data Pilot answering a question with results, a chart and a written report" loading="lazy">
-  <figcaption><b>Every answer arrives with the one governed query that produced it.</b> Source: the chat surface of the live demo, replaying one of the eight recorded runs over SSE.</figcaption>
+  <figcaption><b>Every answer arrives with the one governed query that produced it.</b> Source: the chat surface of the deployed demo, replaying one of the eight recorded runs over SSE.</figcaption>
 </figure>
 
 ## 3 · Agent loop & evaluation — goldens are authored inside the product
@@ -263,7 +263,7 @@ The eval loop is a product surface, not a script:
 
 <figure class="evidence">
   <img src="/assets/img/data-pilot/goldens-light.png" alt="Golden Examples eval authoring inside the product" loading="lazy">
-  <figcaption><b>The people who know the answers write the cases.</b> Source: the Golden Examples tab of the live demo; <code>evals/cases/*.yaml</code>.</figcaption>
+  <figcaption><b>The people who know the answers write the cases.</b> Source: the Golden Examples tab of the deployed demo; <code>evals/cases/*.yaml</code>.</figcaption>
 </figure>
 
 ## 4 · Deployed architecture — one service, and merging to main is the deploy
@@ -340,7 +340,7 @@ Tested two ways:
 
 <figure class="evidence">
   <img src="/assets/img/data-pilot/sql-editor-light.png" alt="The governed SQL surface" loading="lazy">
-  <figcaption><b>Hand-typed SQL passes exactly the same guard as SQL the model wrote.</b> Source: the SQL editor of the live demo; <code>services/data-agent/agent/sql_guardrails.py</code>.</figcaption>
+  <figcaption><b>Hand-typed SQL passes exactly the same guard as SQL the model wrote.</b> Source: the SQL editor of the deployed demo; <code>services/data-agent/agent/sql_guardrails.py</code>.</figcaption>
 </figure>
 
 ## 6 · Observability & cost — every identity has a daily budget in code

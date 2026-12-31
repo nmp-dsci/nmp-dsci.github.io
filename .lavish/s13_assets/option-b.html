@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option B · Field Notes — prototype home</title>
+<!-- PROTOTYPE of a proposed site design, not a Lavish artifact. Option B keeps the site's own
+     light palette (assets/css/tokens.css, light :root) and its serif display face, so its token
+     block below is the existing system, copied, not a new one. -->
+<style>
+@import url("../fonts/plex.css");
+:root{
+  --bg:#F7F6F2; --panel:#FFFFFF; --band:#EFEEE8;
+  --ink:#1A1D1B; --ink-2:#3B403D; --muted:#4A514D; --faint:#5C635E;
+  --line:#DCDAD2; --line-2:#C7C5BC; --line-3:#8A8880;
+  --accent:#0A6552; --accent-ink:#FFFFFF; --accent-soft:#DFEFE8;
+  --ph-bg:#EFEEE8; --ph-line:#B9B7AE;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --serif:'IBM Plex Serif',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:10px; --r-sm:6px; --w:1180px; --dur:300ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-reduced-motion: reduce){ :root{ --dur:0.01ms; } }
+*,*::before,*::after{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink-2); font:400 16px/1.6 var(--sans); }
+a{ color:inherit; text-decoration:none; }
+:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+img{ display:block; width:100%; height:100%; object-fit:cover; }
+.wrap{ max-width:var(--w); margin:0 auto; padding:0 32px; }
+
+.nav{ border-bottom:1px solid var(--line); background:var(--bg); }
+.nav .wrap{ display:flex; align-items:baseline; gap:18px; padding-top:18px; padding-bottom:16px; flex-wrap:wrap; }
+.mark{ font:600 20px/1.1 var(--serif); color:var(--ink); }
+.mark small{ display:block; font:400 13px/1.4 var(--mono); color:var(--muted); letter-spacing:.02em; margin-top:2px; }
+.nav nav{ display:flex; gap:22px; margin-left:auto; font-size:15px; }
+.nav nav a{ color:var(--ink-2); }
+.nav nav a[aria-current]{ color:var(--ink); border-bottom:2px solid var(--accent); padding-bottom:3px; }
+
+.btn{ display:inline-block; background:var(--accent); color:var(--accent-ink); font:600 15px/1 var(--sans); padding:12px 18px; border-radius:var(--r-sm); }
+.lnk{ color:var(--accent); text-decoration:underline; text-underline-offset:3px; font-weight:500; }
+.label{ font:500 13px/1.3 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+
+/* hero: words left, the ten months right */
+.intro{ padding:56px 0 8px; }
+.intro .wrap{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:48px; align-items:start; }
+h1{ font:400 clamp(38px,4.6vw,60px)/1.06 var(--serif); letter-spacing:-.015em; color:var(--ink); margin:14px 0 18px; text-wrap:balance; }
+h1 em{ font-style:italic; color:var(--accent); }
+.dek{ font:400 19px/1.55 var(--serif); color:var(--ink-2); max-width:44ch; margin:0 0 26px; text-wrap:pretty; }
+.cta{ display:flex; gap:22px; align-items:center; flex-wrap:wrap; }
+
+.months{ background:var(--panel); border:1px solid var(--line-2); border-radius:var(--r); padding:18px 18px 12px; }
+.months .t{ font:600 13px/1.3 var(--sans); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 10px; }
+.months svg{ width:100%; height:auto; display:block; color:var(--ink); }
+.months .cap{ font-size:13px; color:var(--muted); margin:8px 0 0; line-height:1.45; }
+.hm-l{ font:500 12.8px var(--sans); fill:var(--ink-2); }
+.hm-m{ font:400 12.8px var(--mono); fill:var(--muted); }
+.c0{ fill:var(--band); } .c1{ fill:var(--accent); fill-opacity:.16; } .c2{ fill:var(--accent); fill-opacity:.32; }
+.c3{ fill:var(--accent); fill-opacity:.52; } .c4{ fill:var(--accent); fill-opacity:.74; } .c5{ fill:var(--accent); }
+
+section{ padding:72px 0 0; }
+h2{ font:400 clamp(26px,2.6vw,34px)/1.15 var(--serif); color:var(--ink); margin:0; letter-spacing:-.01em; text-wrap:balance; }
+
+/* featured */
+.feat{ display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:32px; align-items:center; }
+.feat .cov{ aspect-ratio:16/9; border-radius:var(--r); overflow:hidden; border:1px solid var(--line-2); }
+.feat h2{ font-size:clamp(28px,3vw,40px); margin:10px 0 12px; }
+.feat p{ margin:0 0 14px; max-width:46ch; }
+.meta{ font:400 13px/1.4 var(--mono); color:var(--muted); }
+
+/* placeholder */
+.ph{ width:100%; height:100%; background:var(--ph-bg); display:grid; place-items:center; outline:1px dashed var(--ph-line); outline-offset:-9px; }
+.ph-in{ display:grid; gap:7px; justify-items:start; padding:20px; max-width:44ch; }
+.ph-kind{ display:inline-flex; align-items:center; gap:9px; font:500 13px/1.2 var(--mono); letter-spacing:.07em; text-transform:uppercase; color:var(--accent); }
+.ph-kind::before{ content:''; border-left:10px solid currentColor; border-top:6px solid transparent; border-bottom:6px solid transparent; }
+.ph.img .ph-kind::before{ border:1.5px solid currentColor; width:13px; height:10px; border-radius:2px; }
+.ph-brief{ font:400 15px/1.45 var(--sans); color:var(--ink-2); }
+.ph-spec{ font:400 13px/1.35 var(--mono); color:var(--faint); }
+
+/* tracks */
+.track{ border-top:1px solid var(--line-2); padding-top:22px; margin-top:44px; }
+.track .hd{ display:flex; gap:18px; align-items:baseline; flex-wrap:wrap; margin-bottom:18px; }
+.track .hd h2{ font-size:26px; }
+.track .hd p{ margin:0; color:var(--muted); }
+.track .hd a{ margin-left:auto; }
+.row{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.card .cov{ aspect-ratio:3/2; border-radius:var(--r-sm); overflow:hidden; border:1px solid var(--line); background:var(--panel); }
+.card .ph-in{ padding:14px; } .card .ph-brief{ font-size:14px; }
+.card h3{ font:600 18px/1.3 var(--sans); color:var(--ink); margin:12px 0 6px; text-wrap:balance; }
+.card .num{ font:500 13px/1.3 var(--mono); color:var(--accent); }
+.more-tracks{ display:flex; gap:10px; flex-wrap:wrap; margin-top:36px; }
+.more-tracks a{ border:1px solid var(--line-2); border-radius:999px; padding:9px 14px; font:500 14px/1 var(--sans); background:var(--panel); }
+
+/* projects index */
+.plist{ border:1px solid var(--line-2); border-radius:var(--r); background:var(--panel); overflow:hidden; margin-top:20px; }
+.pr{ display:grid; grid-template-columns:72px minmax(0,1fr) minmax(0,2fr) 290px; gap:18px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--line); }
+.pr:last-child{ border-bottom:0; }
+.pr .th{ width:72px; height:48px; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+.pr .th .ph{ outline-offset:-4px; } .pr .th .ph-in{ display:none; }
+.pr b{ color:var(--ink); font-weight:600; }
+.pr .d{ color:var(--muted); font-size:14.5px; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; justify-content:end; }
+.chip{ font:500 13px/1 var(--mono); padding:5px 8px; border-radius:999px; border:1px solid var(--line-3); color:var(--muted); white-space:nowrap; }
+.chip.ok{ color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+
+footer{ margin-top:80px; border-top:1px solid var(--line-2); background:var(--band); }
+footer .wrap{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; padding-top:40px; padding-bottom:40px; align-items:center; }
+footer p{ margin:6px 0 0; max-width:60ch; }
+.fine{ font:400 13px/1.4 var(--mono); color:var(--faint); grid-column:1/-1; margin:0; }
+
+@media (max-width:999px){
+  .intro .wrap, .feat{ grid-template-columns:minmax(0,1fr); }
+  .row{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pr{ grid-template-columns:72px minmax(0,1fr) auto; } .pr .d{ display:none; }
+}
+@media (max-width:639px){
+  .wrap{ padding:0 18px; }
+  .nav nav{ margin-left:0; width:100%; }
+  .row{ grid-template-columns:minmax(0,1fr); }
+  .pr{ grid-template-columns:56px minmax(0,1fr); } .pr .th{ width:56px; height:40px; } .pr .chips{ grid-column:2; justify-content:start; }
+  footer .wrap{ grid-template-columns:minmax(0,1fr); }
+  section{ padding-top:56px; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="#">Nathan Phillips<small>field notes on building AI systems</small></a>
+    <nav aria-label="Primary"><a href="#" aria-current="page">Articles</a><a href="#projects">Projects</a><a href="#">Skills</a><a href="#">About</a></nav>
+  </div>
+</header>
+
+<main>
+<section class="intro" aria-labelledby="h1" style="padding-top:56px">
+  <div class="wrap">
+    <div>
+      <span class="label">AI engineer · Sydney · updated 31 Dec 2026</span>
+      <h1 id="h1">Ten months of <em>building</em> AI systems, written up.</h1>
+      <p class="dek">19 field notes on agents, evals, fine-tuning, RAG, production and local models. Each one opens on its result, its baseline and its caveat.</p>
+      <div class="cta"><a class="btn" href="#feat">Start with the flagship</a><a class="lnk" href="#projects">All 15 repos</a></div>
+    </div>
+    <figure class="months">
+      <p class="t">Figure · commits per month, by track, Feb → Dec 2026</p>
+      <svg viewBox="0 0 560 236" role="img" aria-labelledby="hm-t hm-d">
+        <title id="hm-t">Commits per month by track, February to December 2026</title>
+        <desc id="hm-d">Six rows: evals, fine-tuning and local models, RAG and agents, production, platform, multimodal. Production peaks in July; evals in September and October; fine-tuning in October; multimodal in December.</desc>
+        <g class="hm-m" text-anchor="middle">
+          <text x="182" y="14">Feb</text><text x="216" y="14">Mar</text><text x="250" y="14">Apr</text><text x="284" y="14">May</text><text x="318" y="14">Jun</text><text x="352" y="14">Jul</text>
+          <text x="386" y="14">Aug</text><text x="420" y="14">Sep</text><text x="454" y="14">Oct</text><text x="488" y="14">Nov</text><text x="522" y="14">Dec</text>
+        </g>
+        <!-- buckets: c0 0 · c1 1–9 · c2 10–29 · c3 30–69 · c4 70–149 · c5 150+ -->
+        <g><title>Evals and optimisation: 2, 3, 0, 2, 0, 2, 18, 269, 199, 9, 0</title>
+          <text class="hm-l" x="0" y="44">Evals &amp; optimisation</text>
+          <rect class="c1" x="167" y="28" width="30" height="24" rx="4"/><rect class="c1" x="201" y="28" width="30" height="24" rx="4"/><rect class="c0" x="235" y="28" width="30" height="24" rx="4"/>
+          <rect class="c1" x="269" y="28" width="30" height="24" rx="4"/><rect class="c0" x="303" y="28" width="30" height="24" rx="4"/><rect class="c1" x="337" y="28" width="30" height="24" rx="4"/>
+          <rect class="c2" x="371" y="28" width="30" height="24" rx="4"/><rect class="c5" x="405" y="28" width="30" height="24" rx="4"/><rect class="c5" x="439" y="28" width="30" height="24" rx="4"/>
+          <rect class="c1" x="473" y="28" width="30" height="24" rx="4"/><rect class="c0" x="507" y="28" width="30" height="24" rx="4"/></g>
+        <g><title>Fine-tuning and local models: 0, 0, 0, 0, 0, 0, 0, 3, 157, 23, 4</title>
+          <text class="hm-l" x="0" y="78">Fine-tuning &amp; local</text>
+          <rect class="c0" x="167" y="62" width="30" height="24" rx="4"/><rect class="c0" x="201" y="62" width="30" height="24" rx="4"/><rect class="c0" x="235" y="62" width="30" height="24" rx="4"/>
+          <rect class="c0" x="269" y="62" width="30" height="24" rx="4"/><rect class="c0" x="303" y="62" width="30" height="24" rx="4"/><rect class="c0" x="337" y="62" width="30" height="24" rx="4"/>
+          <rect class="c0" x="371" y="62" width="30" height="24" rx="4"/><rect class="c1" x="405" y="62" width="30" height="24" rx="4"/><rect class="c5" x="439" y="62" width="30" height="24" rx="4"/>
+          <rect class="c2" x="473" y="62" width="30" height="24" rx="4"/><rect class="c1" x="507" y="62" width="30" height="24" rx="4"/></g>
+        <g><title>RAG and agents: 0, 0, 0, 10, 8, 91, 39, 119, 41, 10, 11</title>
+          <text class="hm-l" x="0" y="112">RAG &amp; agents</text>
+          <rect class="c0" x="167" y="96" width="30" height="24" rx="4"/><rect class="c0" x="201" y="96" width="30" height="24" rx="4"/><rect class="c0" x="235" y="96" width="30" height="24" rx="4"/>
+          <rect class="c2" x="269" y="96" width="30" height="24" rx="4"/><rect class="c1" x="303" y="96" width="30" height="24" rx="4"/><rect class="c4" x="337" y="96" width="30" height="24" rx="4"/>
+          <rect class="c3" x="371" y="96" width="30" height="24" rx="4"/><rect class="c4" x="405" y="96" width="30" height="24" rx="4"/><rect class="c3" x="439" y="96" width="30" height="24" rx="4"/>
+          <rect class="c2" x="473" y="96" width="30" height="24" rx="4"/><rect class="c2" x="507" y="96" width="30" height="24" rx="4"/></g>
+        <g><title>Production: 0, 0, 0, 0, 3, 289, 150, 77, 0, 0, 0</title>
+          <text class="hm-l" x="0" y="146">Production</text>
+          <rect class="c0" x="167" y="130" width="30" height="24" rx="4"/><rect class="c0" x="201" y="130" width="30" height="24" rx="4"/><rect class="c0" x="235" y="130" width="30" height="24" rx="4"/>
+          <rect class="c0" x="269" y="130" width="30" height="24" rx="4"/><rect class="c1" x="303" y="130" width="30" height="24" rx="4"/><rect class="c5" x="337" y="130" width="30" height="24" rx="4"/>
+          <rect class="c5" x="371" y="130" width="30" height="24" rx="4"/><rect class="c4" x="405" y="130" width="30" height="24" rx="4"/><rect class="c0" x="439" y="130" width="30" height="24" rx="4"/>
+          <rect class="c0" x="473" y="130" width="30" height="24" rx="4"/><rect class="c0" x="507" y="130" width="30" height="24" rx="4"/></g>
+        <g><title>Platform and ways of working: 0, 0, 3, 3, 0, 7, 22, 142, 24, 20, 8</title>
+          <text class="hm-l" x="0" y="180">Platform &amp; ways</text>
+          <rect class="c0" x="167" y="164" width="30" height="24" rx="4"/><rect class="c0" x="201" y="164" width="30" height="24" rx="4"/><rect class="c1" x="235" y="164" width="30" height="24" rx="4"/>
+          <rect class="c1" x="269" y="164" width="30" height="24" rx="4"/><rect class="c0" x="303" y="164" width="30" height="24" rx="4"/><rect class="c1" x="337" y="164" width="30" height="24" rx="4"/>
+          <rect class="c2" x="371" y="164" width="30" height="24" rx="4"/><rect class="c4" x="405" y="164" width="30" height="24" rx="4"/><rect class="c2" x="439" y="164" width="30" height="24" rx="4"/>
+          <rect class="c2" x="473" y="164" width="30" height="24" rx="4"/><rect class="c1" x="507" y="164" width="30" height="24" rx="4"/></g>
+        <g><title>Multimodal and media: 0, 0, 0, 0, 0, 0, 0, 0, 4, 9, 89</title>
+          <text class="hm-l" x="0" y="214">Multimodal &amp; media</text>
+          <rect class="c0" x="167" y="198" width="30" height="24" rx="4"/><rect class="c0" x="201" y="198" width="30" height="24" rx="4"/><rect class="c0" x="235" y="198" width="30" height="24" rx="4"/>
+          <rect class="c0" x="269" y="198" width="30" height="24" rx="4"/><rect class="c0" x="303" y="198" width="30" height="24" rx="4"/><rect class="c0" x="337" y="198" width="30" height="24" rx="4"/>
+          <rect class="c0" x="371" y="198" width="30" height="24" rx="4"/><rect class="c0" x="405" y="198" width="30" height="24" rx="4"/><rect class="c1" x="439" y="198" width="30" height="24" rx="4"/>
+          <rect class="c1" x="473" y="198" width="30" height="24" rx="4"/><rect class="c4" x="507" y="198" width="30" height="24" rx="4"/></g>
+      </svg>
+      <p class="cap"><b>Production peaked in July; evals in Sep–Oct; fine-tuning in October; multimodal in December.</b> Shade = commits that month, 6 steps from 0 to 150+. Source: git log across 30 repos, ai-engineer-fit s88; study and admin repos left out.</p>
+    </figure>
+  </div>
+</section>
+
+<section id="feat" aria-labelledby="feat-h">
+  <div class="wrap feat">
+    <div class="cov"><div class="ph"><div class="ph-in">
+      <span class="ph-kind">Video cover · 16:9 · 10 s loop</span>
+      <span class="ph-brief">The ConvFinQA ladder building itself, each bar captioned with its cost per pass and a rule where 770 questions become 349.</span>
+      <span class="ph-spec">≤ 2 MB · poster AVIF · Remotion from evaluation/story.json</span>
+    </div></div></div>
+    <div>
+      <span class="label">Flagship · Evals &amp; optimisation</span>
+      <h2 id="feat-h">Seven ways to move one benchmark, and what each cost</h2>
+      <p>Prompt search, a significance gate, one Agent SDK session, cheaper models, a fine-tuned 4B student, DPO and a 35B model on a Mac. 90.8% (317/349) at the top; the chart marks where the denominator changes.</p>
+      <p class="meta">ConvFinQA · nmp-ai-gateway · 9 min read · public repo</p>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Tracks">
+  <div class="wrap">
+    <div class="track">
+      <div class="hd"><h2>Evals &amp; optimisation</h2><p>A better number is not a promotion.</p><a class="lnk" href="#">5 articles →</a></div>
+      <div class="row">
+        <a class="card" href="#"><div class="cov"><div class="ph img"><div class="ph-in"><span class="ph-kind">Image · 3:2</span><span class="ph-brief">Gate forest plot: nine verdicts, two promoted.</span></div></div></div>
+          <h3>Prompt optimisation that knows when to stop</h3><span class="num">2 of 9 challengers promoted · p &lt; 0.05 gate</span></a>
+        <a class="card" href="#"><div class="cov"><div class="ph"><div class="ph-in"><span class="ph-kind">Video · 3:2</span><span class="ph-brief">Champion line, v0 → v8.</span></div></div></div>
+          <h3>44.0% → 90.4% Pass@1 in five rounds</h3><span class="num">DataAgentBench · one trial, in-sample</span></a>
+        <a class="card" href="#"><div class="cov"><div class="ph img"><div class="ph-in"><span class="ph-kind">Image · 3:2</span><span class="ph-brief">Timeline: where the test scripts reached the workflow library.</span></div></div></div>
+          <h3>The optimiser read the test scripts: a leakage post-mortem</h3><span class="num">49/60 on train · no valid test number</span></a>
+      </div>
+    </div>
+    <div class="track">
+      <div class="hd"><h2>Fine-tuning &amp; local models</h2><p>Every adapter scored on data it never saw.</p><a class="lnk" href="#">4 articles →</a></div>
+      <div class="row">
+        <a class="card" href="#"><div class="cov"><div class="ph img"><div class="ph-in"><span class="ph-kind">Image · 3:2</span><span class="ph-brief">Data funnel: 552 conversations → 334 kept.</span></div></div></div>
+          <h3>Distilling a 4B student: one SFT round did the work</h3><span class="num">56.2% → 77.4% · p 3e-7 · round two +1.1 pp, n.s.</span></a>
+        <a class="card" href="#"><div class="cov"><div class="ph img"><div class="ph-in"><span class="ph-kind">Image · 3:2</span><span class="ph-brief">Fixed vs broken, as a waterfall.</span></div></div></div>
+          <h3>DPO on the student's own right and wrong tries</h3><span class="num">+6.3 pp on val · p 0.005 · $12.83</span></a>
+        <a class="card" href="#"><div class="cov"><div class="ph"><div class="ph-in"><span class="ph-kind">Video · 3:2</span><span class="ph-brief">Screen recording: the playground answering, capacity bar filling.</span></div></div></div>
+          <h3>A 35B model on a 32 GB Mac matched the Claude champion</h3><span class="num">90.8% · 317/349 · matches, not promoted</span></a>
+      </div>
+    </div>
+    <div class="track">
+      <div class="hd"><h2>Multimodal &amp; media</h2><p>Speech, pictures and film, made and judged locally.</p><a class="lnk" href="#">2 articles →</a></div>
+      <div class="row">
+        <a class="card" href="#"><div class="cov"><img src="nightpost.jpg" alt="A fox postman holding a red letter on a cobbled street at night"></div>
+          <h3>Agents that make films, and one painted on my own Mac</h3><span class="num">10/10 segments passed the judge · one film</span></a>
+        <a class="card" href="#"><div class="cov"><div class="ph img"><div class="ph-in"><span class="ph-kind">Image · 3:2</span><span class="ph-brief">The playground: eight models and the memory each takes.</span></div></div></div>
+          <h3>Eight models on a 32 GB Mac behind one local API</h3><span class="num">30 tok/s · 0.4 s to first word</span></a>
+        <a class="card" href="#"><div class="cov"><img src="floorplan-review.jpg" alt="The floor-plan reviewer app proposing an edit to a floor plan"></div>
+          <h3>Reserve · a vision agent that edits floor plans in typed geometry, never pixels</h3><span class="num">+$360/wk on one worked example</span></a>
+      </div>
+    </div>
+    <div class="more-tracks"><a href="#">RAG &amp; agents · 4</a><a href="#">Production · 2</a><a href="#">Platform &amp; ways of working · 2</a></div>
+  </div>
+</section>
+
+<section id="projects" aria-labelledby="pj-h">
+  <div class="wrap">
+    <h2 id="pj-h">The repos behind the notes</h2>
+    <div class="plist">
+      <div class="pr"><div class="th"><img src="convfinqa-console.jpg" alt=""></div><div><b>ConvFinQA</b></div><div class="d">Multi-turn financial Q&amp;A; the optimisation and training story</div><div class="chips"><span class="chip ok">public</span><span class="chip">demo · recorded</span><span class="chip">5 notes</span></div></div>
+      <div class="pr"><div class="th"><img src="datapilot-chat.jpg" alt=""></div><div><b>Data Pilot</b></div><div class="d">Governed NL→SQL on AWS, row-level security per user</div><div class="chips"><span class="chip ok">public</span><span class="chip ok">demo · live</span><span class="chip">2 notes</span></div></div>
+      <div class="pr"><div class="th"><img src="transcript-scoreboard.jpg" alt=""></div><div><b>Transcript RAG</b></div><div class="d">Retrieval workbench, channel agents, forecast ledger</div><div class="chips"><span class="chip">private</span><span class="chip">demo · recorded</span><span class="chip">3 notes</span></div></div>
+      <div class="pr"><div class="th"><div class="ph"><div class="ph-in"></div></div></div><div><b>nmp-ai-gateway</b></div><div class="d">Eight local models behind one API</div><div class="chips"><span class="chip">private</span><span class="chip">3 notes</span></div></div>
+      <div class="pr"><div class="th"><div class="ph"><div class="ph-in"></div></div></div><div><b>nmp-central-ai</b></div><div class="d">One MLflow and Postgres for 13 projects</div><div class="chips"><span class="chip ok">public</span><span class="chip">1 note</span></div></div>
+      <div class="pr"><div class="th"><div class="ph"><div class="ph-in"></div></div></div><div><b>DataAgentBench</b></div><div class="d">SQL agent on a public benchmark</div><div class="chips"><span class="chip ok">public</span><span class="chip">bench</span><span class="chip">1 note</span></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><h2>Want the detail behind a note?</h2><p>Every public repo is open, and the private ones are summarised in the notes. Ask about any of it.</p></div>
+    <a class="btn" href="#">Start a conversation</a>
+    <p class="fine">Prototype · Option B "Field Notes" · dashed slots are media placeholders, each naming what goes there</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,11 +1,11 @@
 name: Nathan Phillips
-role: Data Science & Gen AI
+role: Data science & AI engineering
+# The home hero. The repo count is `git log --since=2026-03-01 --no-merges` across the
+# sibling repos in ~/git/nmp-ai-portfolio, counted on 2026-12-31: 31 with at least one commit.
 strapline: >-
-  Three systems live on AWS and one optimisation loop on a public benchmark — each with evals
-  in CI, guardrails between the model and the data, per-request traces and cost caps. Every
-  one is scored against the same production rubric, and you can walk straight into the live
-  apps.
-tagline: AI projects, <em>scored</em> against a production rubric.
+  Agents, evals, fine-tuning, RAG and local models, built across 31 repos in ten months. Every
+  number on this site names the file it came from, and the caveat sits beside it.
+tagline: I build AI systems, then <em>prove</em> they work.
 github: "https://github.com/nmp-dsci"
 linkedin: "https://www.linkedin.com/in/nmp-dsci"
 resume: ""

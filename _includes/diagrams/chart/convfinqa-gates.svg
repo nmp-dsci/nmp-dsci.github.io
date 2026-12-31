@@ -1,5 +1,5 @@
 <svg class="dia" viewBox="0 0 240 200" role="img"
-     aria-label="Nine gate verdicts on the same 349 unseen questions, each drawn as an accuracy delta in percentage points with its 95 percent confidence interval: v6, v7, v9, v10, v11, v12 and sdk_v2 straddle zero and were rejected; v8 at plus 4.58 and sdk_v1 at plus 8.88 cleared the one-sided cluster-corrected McNemar test and were promoted.">
+     aria-label="Nine gate verdicts on the same 349 gate-split questions, each drawn as an accuracy delta in percentage points with its 95 percent confidence interval: v6, v7, v9, v10, v11, v12 and sdk_v2 straddle zero and were rejected; v8 at plus 4.58 and sdk_v1 at plus 8.88 cleared the one-sided cluster-corrected McNemar test and were promoted.">
   <title>Nine verdicts, two promotions</title>
   <!-- x = 112 + Δpp * 7.75 ; axis −8 … +16 -->
   <g><title>reference lines at −8, +8 and +16 percentage points; the solid line is zero</title>
